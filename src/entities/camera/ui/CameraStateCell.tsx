@@ -16,9 +16,10 @@ export function CameraStateCell({ cameraId }: { cameraId: number }) {
   });
   const status = data?.find((s) => s.camera_id === cameraId);
   const { label, tone, details } = describeCameraStatus(status);
+  // the reason under the label for real problems; the hover shows every analytic
   const problem =
-    tone === "bad" || tone === "wait"
-      ? details.find((d) => !d.endsWith("Работает"))
+    tone === "bad"
+      ? details.find((d) => !d.endsWith(label) || d.includes(","))
       : undefined;
   return (
     <div className="min-w-32 max-w-56" title={details.join("\n")}>

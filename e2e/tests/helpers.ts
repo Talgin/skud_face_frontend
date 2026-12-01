@@ -123,12 +123,14 @@ export async function pick(page: Page, trigger: RegExp | string, option: RegExp 
   await page.getByRole("option", { name: option }).first().click();
 }
 
-/** Date picker: open the popover behind `trigger` and choose day 15 of the month it shows. */
+/** Date picker: open the popover behind `trigger` and choose the last day that may be picked
+ * (future dates are disabled, so a fixed day breaks early in the month). */
 export async function pickDay(page: Page, trigger: RegExp | string, nth = 0) {
   // the button is named after its form label, so find it by its text
   await page.locator("main button").filter({ hasText: trigger }).nth(nth).click();
   const pop = page.locator("[data-radix-popper-content-wrapper]").last();
-  await pop.locator("button[name='day'], [role='gridcell'] button, button[role='gridcell']").filter({ hasText: /^15$/ }).first().click();
+  const days = pop.locator("button[name='day']:not([disabled]), [role='gridcell'] button:not([disabled])");
+  await days.last().click();
   await page.keyboard.press("Escape").catch(() => {});
 }
 
