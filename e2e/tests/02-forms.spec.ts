@@ -112,10 +112,14 @@ test("camera: add with face recognition, find, change, start and stop", async ({
   await expect(row(page, CAM)).toContainText("M2");
 
   // start / stop (the address points nowhere, the streamer just fails to connect)
+  await expect(row(page, CAM)).toContainText("Выключена");
   await row(page, CAM).getByRole("button", { name: /Запустить/ }).click();
   await expect(row(page, CAM).getByRole("button", { name: /Остановить/ })).toBeVisible();
+  // the state column follows: the analytics pick the camera up (or report why not)
+  await expect(row(page, CAM)).toContainText(/Запускается|Работает|Нет видео/);
   await row(page, CAM).getByRole("button", { name: /Остановить/ }).click();
   await expect(row(page, CAM).getByRole("button", { name: /Запустить/ })).toBeVisible();
+  await expect(row(page, CAM)).toContainText("Выключена");
   await noProblems();
 });
 
