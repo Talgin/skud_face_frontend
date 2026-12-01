@@ -1,4 +1,6 @@
-"use client";
+import { LanguageSwitcher } from "@/shared/ui/language-switcher";
+
+("use client");
 
 import { Link, useLocation } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
@@ -120,7 +122,15 @@ export function Menu({ isOpen }: MenuProps) {
               )}
             </li>
           ))}
-          <li className="w-full grow flex items-end">
+          <li className="w-full grow flex flex-col justify-end gap-2">
+            {/* every page, not only those with a top bar (it used to be on the login and chat pages only) */}
+            <LanguageSwitcher
+              className={
+                isOpen === false
+                  ? "w-full justify-center"
+                  : "w-full justify-start"
+              }
+            />
             <TooltipProvider disableHoverableContent>
               <Tooltip delayDuration={100}>
                 <TooltipTrigger asChild>
