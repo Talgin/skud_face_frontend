@@ -449,4 +449,16 @@ export const en: Record<string, string> = {
   "Ошибка на сервере ({status}). Попробуйте ещё раз.":
     "Server error ({status}). Please try again.",
   "Не удалось выполнить действие": "The action could not be completed",
+  Запуск: "Start / stop",
+  Работает: "Working",
+  Запускается: "Starting",
+  "Нет видео": "No video",
+  "Сервис не запущен": "Service not running",
+  Неизвестно: "Unknown",
+  Выключена: "Off",
+  "{n} с назад": "{n} s ago",
+  "{n} мин назад": "{n} min ago",
+  "{n} ч назад": "{n} h ago",
+  "{n} к/с": "{n} fps",
+  "последний кадр {when}": "last frame {when}",
 };

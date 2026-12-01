@@ -1,4 +1,5 @@
 import { baseApi, CAMERA_TAG } from "@/shared/api";
+import type { CameraStatus } from "../lib/cameraStatus";
 import { mapCamera } from "../lib/mapCamera";
 import type { Camera } from "../model/types";
 import type {
@@ -14,6 +15,11 @@ export const cameraApi = baseApi.injectEndpoints({
     cameras: build.query<Camera[], void>({
       query: () => ({ url: basePath }),
       transformResponse: (response: CameraDto[]) => response.map(mapCamera),
+      providesTags: [CAMERA_TAG],
+    }),
+    // refreshed by the page every 10 s and right after a camera is started or stopped
+    cameraStatuses: build.query<CameraStatus[], void>({
+      query: () => ({ url: `${basePath}/status` }),
       providesTags: [CAMERA_TAG],
     }),
     camera: build.query<Camera, number>({
@@ -62,6 +68,7 @@ export const cameraApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useCameraStatusesQuery,
   useCamerasQuery,
   useCameraQuery,
   useCreateCameraMutation,

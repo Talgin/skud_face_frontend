@@ -10,6 +10,7 @@ import { t } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { TableRowActions } from "@/shared/ui/table-row-actions";
 import { CAMERA_MODEL_LABELS, modelKeys } from "../lib/cameraModels";
+import { CameraStateCell } from "../ui/CameraStateCell";
 import type { Camera } from "./types";
 
 const EDIT_ROUTE = "/camera/edit";
@@ -57,7 +58,7 @@ export const camerasTableColumns: ColumnDef<Camera>[] = [
   },
   {
     accessorKey: "isActivated",
-    header: () => <span>{t("Статус")}</span>,
+    header: () => <span>{t("Запуск")}</span>,
     cell: ({ row }) => {
       const [activate, { isLoading: activating }] = useActivateCameraMutation();
       const [deactivate, { isLoading: deactivating }] =
@@ -90,6 +91,11 @@ export const camerasTableColumns: ColumnDef<Camera>[] = [
         </Button>
       );
     },
+  },
+  {
+    id: "state",
+    header: () => <span>{t("Состояние")}</span>,
+    cell: ({ row }) => <CameraStateCell cameraId={row.original.id} />,
   },
   {
     accessorKey: "pointId",

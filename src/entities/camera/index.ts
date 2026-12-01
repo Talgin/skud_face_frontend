@@ -1,11 +1,11 @@
 export {
+  useActivateCameraMutation,
   useCameraQuery,
   useCamerasQuery,
   useCreateCameraMutation,
+  useDeactivateCameraMutation,
   useDeleteCameraMutation,
   useUpdateCameraMutation,
-  useActivateCameraMutation,
-  useDeactivateCameraMutation,
 } from "./api/cameraApi";
 export {
   CAMERA_MODEL_KEYS,
