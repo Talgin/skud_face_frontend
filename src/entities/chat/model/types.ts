@@ -61,6 +61,8 @@ export type JournalItem = {
   violation: boolean;
   has_crop: boolean;
   has_frame: boolean;
+  /** [x1, y1, x2, y2] on the full frame, when the pipeline reported one */
+  bbox?: number[] | null;
 };
 
 export type CameraItem = {

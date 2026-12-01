@@ -1,8 +1,10 @@
 import { format } from "date-fns";
 import { type JournalEvent, journalImageUrl, lookOf } from "@/entities/journal";
 import { t } from "@/shared/i18n";
+import { toFrameBox } from "@/shared/lib/frameBox";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
+import { FrameWithBox } from "@/shared/ui/frame-with-box";
 import {
   Sheet,
   SheetContent,
@@ -69,14 +71,23 @@ export function EventDetail({ event, cameraName, token, onClose }: Props) {
                 target="_blank"
                 rel="noreferrer"
               >
-                <EvidenceImage
+                <FrameWithBox
                   url={
                     event.has_frame
                       ? journalImageUrl(event.id, "frame", token)
                       : null
                   }
                   alt="frame"
-                  className="w-full min-h-40 max-h-80 object-contain rounded-lg border bg-muted"
+                  box={toFrameBox(event.data?.bbox)}
+                  tone={
+                    event.violation
+                      ? "bad"
+                      : event.type === "ppe"
+                        ? "good"
+                        : "neutral"
+                  }
+                  imgClassName="max-h-80 rounded-lg border bg-muted"
+                  placeholderClassName="w-full min-h-40 max-h-80 rounded-lg border"
                 />
               </a>
             </div>

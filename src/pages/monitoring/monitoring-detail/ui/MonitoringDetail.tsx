@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
-
+import { useEffect, useState } from "react";
+import { journalApi } from "@/entities/journal";
 import {
   AgeCell,
   formatGender,
@@ -12,9 +13,12 @@ import {
 import { Can } from "@/entities/role";
 import { currentUsername } from "@/entities/session";
 import { intlLocale, t } from "@/shared/i18n";
+import { type FrameBox, toFrameBox } from "@/shared/lib/frameBox";
+import { useAppSelector } from "@/shared/model";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
+import { FrameWithBox } from "@/shared/ui/frame-with-box";
 
 function renderSimilarity(value?: number | null, isKnown?: boolean | null) {
   const { text, className } = formatSimilarity(value, isKnown);
@@ -30,6 +34,27 @@ export function MonitoringDetails() {
     | undefined;
 
   const [approve, { isLoading: approving }] = useApproveEventMutation();
+
+  // the face's box on the full frame: live events carry it; events loaded from history do not,
+  // so it is taken from the analytics journal's copy of the event
+  const token = useAppSelector((s) => s.session.accessToken) ?? undefined;
+  const liveBox = event
+    ? toFrameBox({ x: event.x, y: event.y, w: event.w, h: event.h })
+    : null;
+  const [journalBox, setJournalBox] = useState<FrameBox | null>(null);
+  const eventId = event?.event_id;
+  const needJournal = !!event && !liveBox;
+  useEffect(() => {
+    if (!eventId || !needJournal) return;
+    let cancelled = false;
+    journalApi
+      .get(token, `face:${eventId}`)
+      .then((e) => !cancelled && setJournalBox(toFrameBox(e.data?.bbox)))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [eventId, needJournal, token]);
 
   if (!event) {
     return (
@@ -71,10 +96,12 @@ export function MonitoringDetails() {
             <CardTitle>{t("Полный кадр")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <EvidenceImage
+            <FrameWithBox
               url={event.frame_image_url}
               alt="frame"
-              className="w-full min-h-40 max-h-[420px] object-contain rounded-lg border"
+              box={liveBox ?? journalBox}
+              imgClassName="max-h-[420px] rounded-lg border"
+              placeholderClassName="w-full min-h-40 max-h-[420px] rounded-lg border"
             />
           </CardContent>
         </Card>
