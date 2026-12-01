@@ -41,3 +41,22 @@ test.describe("English interface", () => {
     });
   }
 });
+
+test("the language can be switched from every page", async ({ page }) => {
+  const c = creds("super_admin");
+  test.skip(!c, "no super admin login given");
+  await login(page, c!.user, c!.password);
+  const switcher = page.locator("aside").getByRole("button", { name: /Язык интерфейса|Interface language|Интерфейс тілі/ });
+  for (const p of PAGES) {
+    await page.goto(p.path);
+    await settle(page, 800);
+    await expect.soft(switcher, `no language switcher on ${p.path}`).toBeVisible();
+  }
+  await page.goto("/camera");
+  await switcher.click();
+  await page.getByRole("menuitem", { name: /Қазақша/ }).click();
+  await page.waitForLoadState("domcontentloaded");
+  await expect(page.locator("aside")).toContainText("Камералар");
+  await page.screenshot({ path: test.info().outputPath("kk-camera.png") });
+  await page.evaluate(() => localStorage.removeItem("skud.lang"));
+});
