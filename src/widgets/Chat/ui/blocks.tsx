@@ -23,19 +23,24 @@ import {
   type VideoJob,
 } from "@/entities/chat";
 import { journalImageUrl, lookOf } from "@/entities/journal";
+import { t } from "@/shared/i18n";
 import { mediaUrl } from "@/shared/lib";
+import { type FrameBox, toFrameBox } from "@/shared/lib/frameBox";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { Button } from "@/shared/ui/button";
+/** The object to outline on a full frame in the image viewer. */
+export type ImageBox = {
+  box: FrameBox | null;
+  tone: "bad" | "good" | "neutral";
+};
 
-import { t } from "@/shared/i18n";
 export type BlockActions = {
   token?: string;
-  openImage: (src: string, caption?: string) => void;
+  openImage: (src: string, caption?: string, box?: ImageBox) => void;
   suggest: (text: string) => void;
 };
 
-const NO_IMG =
-  `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='320'><rect width='100%' height='100%' fill='%23e5e7eb'/><text x='50%' y='50%' fill='%236b7280' font-size='16' text-anchor='middle'>${encodeURIComponent(t("нет изображения"))}</text></svg>`;
+const NO_IMG = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='320'><rect width='100%' height='100%' fill='%23e5e7eb'/><text x='50%' y='50%' fill='%236b7280' font-size='16' text-anchor='middle'>${encodeURIComponent(t("нет изображения"))}</text></svg>`;
 
 function onImgError(e: React.SyntheticEvent<HTMLImageElement>) {
   e.currentTarget.onerror = null;
@@ -270,7 +275,9 @@ function FacesGrid({
             alt={t("лицо с фото")}
             className="h-20 w-20 rounded-lg object-cover border-2 border-primary"
           />
-          <div className="mt-1 text-[11px] text-muted-foreground">{t("с фото")}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">
+            {t("с фото")}
+          </div>
         </div>
       )}
       <div className="flex-1 min-w-0">
@@ -431,6 +438,16 @@ function JournalGrid({
                     actions.token,
                   ),
                   caption,
+                  e.has_frame
+                    ? {
+                        box: toFrameBox(e.bbox),
+                        tone: e.violation
+                          ? "bad"
+                          : e.type === "ppe"
+                            ? "good"
+                            : "neutral",
+                      }
+                    : undefined,
                 )
               }
               title={caption}
@@ -653,7 +670,10 @@ function VideoJobCard({
             variant="secondary"
             onClick={() =>
               actions.suggest(
-                t("Кто появлялся в видео «{name}» (камера {id})?", { name: job.name, id: job.camera_id ?? "" }),
+                t("Кто появлялся в видео «{name}» (камера {id})?", {
+                  name: job.name,
+                  id: job.camera_id ?? "",
+                }),
               )
             }
           >

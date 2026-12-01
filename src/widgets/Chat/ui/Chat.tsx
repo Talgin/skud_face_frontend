@@ -22,7 +22,8 @@ import {
 import { t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { useAppSelector } from "@/shared/model";
-import { type BlockActions, ToolCard } from "./blocks";
+import { FrameWithBox } from "@/shared/ui/frame-with-box";
+import { type BlockActions, type ImageBox, ToolCard } from "./blocks";
 import { Composer, type PendingFile } from "./Composer";
 
 const SUGGESTIONS = [
@@ -77,7 +78,11 @@ export function Chat({ convId, onSelect }: Props) {
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<{ src: string; caption?: string }>();
+  const [lightbox, setLightbox] = useState<{
+    src: string;
+    caption?: string;
+    box?: ImageBox;
+  }>();
   const [dragging, setDragging] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string }>();
 
@@ -319,7 +324,7 @@ export function Chat({ convId, onSelect }: Props) {
   const actions: BlockActions = useMemo(
     () => ({
       token,
-      openImage: (src, caption) => setLightbox({ src, caption }),
+      openImage: (src, caption, box) => setLightbox({ src, caption, box }),
       suggest: (text) => send(text),
     }),
     [token, send],
@@ -601,11 +606,21 @@ export function Chat({ convId, onSelect }: Props) {
           onClick={() => setLightbox(undefined)}
           onKeyDown={(e) => e.key === "Escape" && setLightbox(undefined)}
         >
-          <img
-            src={lightbox.src}
-            alt={lightbox.caption ?? ""}
-            className="max-h-[85vh] max-w-full rounded-lg object-contain"
-          />
+          {lightbox.box ? (
+            <FrameWithBox
+              url={lightbox.src}
+              alt={lightbox.caption ?? ""}
+              box={lightbox.box.box}
+              tone={lightbox.box.tone}
+              imgClassName="max-h-[85vh] rounded-lg"
+            />
+          ) : (
+            <img
+              src={lightbox.src}
+              alt={lightbox.caption ?? ""}
+              className="max-h-[85vh] max-w-full rounded-lg object-contain"
+            />
+          )}
           {lightbox.caption && (
             <div className="mt-3 text-sm text-white/90">{lightbox.caption}</div>
           )}

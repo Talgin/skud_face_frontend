@@ -86,6 +86,28 @@ test.describe("analytics journal", () => {
     expect(problems()).toEqual([]);
   });
 
+  test("the full frame outlines the person the event is about", async ({ page }) => {
+    await main(page).locator("label[for='journal-type-ppe']").click();
+    await settle(page, 2000);
+    const card = main(page).locator("button").filter({ hasText: /Камера \d+/ }).first();
+    test.skip((await card.count()) === 0, "no PPE events");
+    await card.click();
+    const detail = page.getByRole("dialog").first();
+    const frame = detail.locator("img[alt='frame']");
+    test.skip((await frame.count()) === 0, "the frame has expired");
+    await expect(frame).toBeVisible();
+    const box = detail.getByTestId("frame-box");
+    await expect(box).toBeVisible();
+    // the outline lies inside the picture
+    const [f, b] = [await frame.boundingBox(), await box.boundingBox()];
+    expect(b!.x).toBeGreaterThanOrEqual(f!.x - 1);
+    expect(b!.y).toBeGreaterThanOrEqual(f!.y - 1);
+    expect(b!.x + b!.width).toBeLessThanOrEqual(f!.x + f!.width + 1);
+    expect(b!.y + b!.height).toBeLessThanOrEqual(f!.y + f!.height + 1);
+    await detail.screenshot({ path: test.info().outputPath("event-with-box.png") });
+    expect(problems()).toEqual([]);
+  });
+
   test("«Показать ещё» loads the next page", async ({ page }) => {
     const more = main(page).getByRole("button", { name: /Показать ещё/ });
     test.skip((await more.count()) === 0, "only one page of events");
