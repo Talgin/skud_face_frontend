@@ -10,6 +10,7 @@ export type {
   EventItem,
   FaceItem,
   JournalItem,
+  PersonItem,
   RecognitionItem,
   StreamEvent,
   ToolBlock,

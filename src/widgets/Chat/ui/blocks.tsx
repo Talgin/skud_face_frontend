@@ -7,6 +7,7 @@ import {
   Loader2,
   ScanFace,
   Search,
+  UserPlus,
   Users,
   XCircle,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import {
   type EventItem,
   type FaceItem,
   type JournalItem,
+  type PersonItem,
   type RecognitionItem,
   type ToolBlock,
   type VideoJob,
@@ -51,6 +53,7 @@ const TOOL_LABEL: Record<string, string> = {
   journal_events: t("Журнал видеоаналитики"),
   search_events: t("Поиск по внешности"),
   find_person_by_photo: t("Поиск человека по фото"),
+  enroll_person: t("Добавление в базу лиц"),
   recognition_events: t("События распознавания"),
   list_cameras: t("Список камер"),
   add_cameras: t("Добавление камер"),
@@ -63,6 +66,7 @@ const TOOL_ICON: Record<string, typeof Search> = {
   journal_events: ClipboardList,
   search_events: Search,
   find_person_by_photo: ScanFace,
+  enroll_person: UserPlus,
   recognition_events: Users,
   list_cameras: Camera,
   add_cameras: Camera,
@@ -134,6 +138,9 @@ export function ToolCard({
             />
           )}
           {data.type === "cameras" && <CamerasTable items={data.items} />}
+          {data.type === "person" && (
+            <PersonCards items={data.items} actions={actions} />
+          )}
           {data.type === "video_job" && (
             <VideoJobCard jobId={data.job_id} actions={actions} />
           )}
@@ -152,6 +159,51 @@ export function ToolCard({
           )}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function PersonCards({
+  items,
+  actions,
+}: {
+  items: PersonItem[];
+  actions: BlockActions;
+}) {
+  return (
+    <div className="space-y-2">
+      {items.map((p) => {
+        const fullName = `${p.name} ${p.surname}`;
+        return (
+          <div key={p.id ?? p.card_id} className="flex items-center gap-3">
+            {p.face_url ? (
+              <button
+                type="button"
+                onClick={() =>
+                  p.face_url &&
+                  actions.openImage(mediaUrl(p.face_url), fullName)
+                }
+              >
+                <img
+                  src={mediaUrl(p.face_url)}
+                  alt={fullName}
+                  onError={onImgError}
+                  className="h-16 w-16 rounded-lg object-cover border"
+                />
+              </button>
+            ) : null}
+            <div className="min-w-0 text-sm">
+              <div className="flex items-center gap-1.5 font-medium">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
+                <span className="truncate">{fullName}</span>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {t("Добавлен в базу лиц")} · {t("карта")} {p.card_id}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

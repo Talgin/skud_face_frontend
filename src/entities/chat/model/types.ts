@@ -37,6 +37,14 @@ export type FaceItem = {
   frame_url: string | null;
 };
 
+export type PersonItem = {
+  id: number | null;
+  name: string;
+  surname: string;
+  card_id: string;
+  face_url: string | null;
+};
+
 export type RecognitionItem = {
   when: string | null;
   camera_id: string | number | null;
@@ -86,6 +94,7 @@ export type BlockData =
   | { type: "recognitions"; total: number | null; items: RecognitionItem[] }
   | { type: "journal"; total: number | null; items: JournalItem[] }
   | { type: "cameras"; items: CameraItem[] }
+  | { type: "person"; items: PersonItem[] }
   | { type: "video_job"; job_id: string }
   | { type: "video_jobs"; job_ids: string[] }
   | { type: "error"; tool: string; message: string };

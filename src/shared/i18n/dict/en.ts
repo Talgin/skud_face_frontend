@@ -449,4 +449,7 @@ export const en: Record<string, string> = {
   "Ошибка на сервере ({status}). Попробуйте ещё раз.":
     "Server error ({status}). Please try again.",
   "Не удалось выполнить действие": "The action could not be completed",
+  "Добавление в базу лиц": "Add to the face database",
+  "Добавлен в базу лиц": "Added to the face database",
+  карта: "card",
 };
