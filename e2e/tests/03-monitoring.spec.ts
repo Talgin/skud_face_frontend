@@ -86,6 +86,35 @@ test.describe("analytics journal", () => {
     expect(problems()).toEqual([]);
   });
 
+  test("«Уникальные» shows each person / car once and opens its appearances", async ({ page }) => {
+    await main(page).getByRole("button", { name: "Уникальные", exact: true }).click();
+    await settle(page, 2500);
+    const m = (await main(page).innerText()).match(/Уникальных:\s*([\d\s ]+)/);
+    expect(m, "no «Уникальных: N» counter").not.toBeNull();
+    const unique = Number(m![1].replace(/\D/g, ""));
+    test.info().annotations.push({ type: "unique", description: String(unique) });
+    await main(page).screenshot({ path: test.info().outputPath("unique.png") });
+    test.skip(unique === 0, "no people or plates recorded");
+    // the most frequent first, then open it: the journal lists just its events
+    await main(page).getByLabel("Сортировка").selectOption("count");
+    await settle(page, 2000);
+    const card = main(page).locator("button").filter({ hasText: "Появлений" }).first();
+    const seen = Number(((await card.innerText()).match(/Появлений\s*(\d+)/) ?? [])[1]);
+    expect(seen).toBeGreaterThan(0);
+    await card.click();
+    await settle(page, 2500);
+    await expect(main(page)).toContainText("Все появления:");
+    const trail = (await journalCount(page)) ?? 0;
+    // events keep arriving while the test runs (the subject may be on a live camera)
+    expect(trail).toBeGreaterThanOrEqual(seen);
+    expect(trail - seen).toBeLessThanOrEqual(Math.max(30, seen * 0.02));
+    await main(page).screenshot({ path: test.info().outputPath("unique-trail.png") });
+    await main(page).getByRole("button", { name: "← К уникальным" }).click();
+    await settle(page, 2000);
+    await expect(main(page)).toContainText("Уникальных:");
+    expect(problems()).toEqual([]);
+  });
+
   test("the full frame outlines the person the event is about", async ({ page }) => {
     await main(page).locator("label[for='journal-type-ppe']").click();
     await settle(page, 2000);

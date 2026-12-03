@@ -1,6 +1,12 @@
 import { t } from "@/shared/i18n";
 import { filtersToParams } from "../lib/query";
-import type { JournalEvent, JournalFilters, JournalPage } from "../model/types";
+import type {
+  JournalEvent,
+  JournalFilters,
+  JournalPage,
+  SubjectPage,
+  SubjectSort,
+} from "../model/types";
 export const JOURNAL_BASE = "/api/journal";
 
 export class JournalApiError extends Error {
@@ -41,6 +47,20 @@ export const journalApi = {
     p.set("limit", String(limit));
     if (cursor) p.set("cursor", cursor);
     return request<JournalPage>(token, `/events?${p}`);
+  },
+  // unique people / cars among the filtered events (the subject filter itself is not applied)
+  subjects: (
+    token: string | undefined,
+    filters: JournalFilters,
+    sort: SubjectSort,
+    offset = 0,
+    limit = 60,
+  ) => {
+    const p = filtersToParams({ ...filters, subject: "" });
+    p.set("sort", sort);
+    p.set("offset", String(offset));
+    p.set("limit", String(limit));
+    return request<SubjectPage>(token, `/subjects?${p}`);
   },
   get: (token: string | undefined, id: string) =>
     request<JournalEvent>(token, `/events/${encodeURIComponent(id)}`),

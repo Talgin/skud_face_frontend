@@ -198,4 +198,5 @@ const RESET: Partial<Filters> = {
   violationsOnly: false,
   tags: [],
   q: "",
+  subject: "",
 };

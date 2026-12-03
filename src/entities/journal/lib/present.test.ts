@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JournalEvent } from "../model/types";
-import { colorName, lookOf } from "./present";
+import { colorName, lookOf, subjectTitle } from "./present";
 
 const base: JournalEvent = {
   id: "x",
@@ -78,5 +78,33 @@ describe("card looks", () => {
     expect(colorName("green")).toBe("зелёный");
     expect(colorName("teal")).toBe("teal");
     expect(colorName(undefined)).toBe("—");
+  });
+
+  it("names unique subjects: plates and known people by title, unknown faces by a short id", () => {
+    const latest = { ...base, type: "face", data: { is_known: false } };
+    expect(
+      subjectTitle({
+        type: "face",
+        subject: "fa57720a-4684",
+        title: "Unknown",
+        latest,
+      }),
+    ).toBe("Неизвестный #fa5772");
+    expect(
+      subjectTitle({
+        type: "face",
+        subject: "student-15",
+        title: "Едилхан Дидар",
+        latest: { ...latest, data: { is_known: true } },
+      }),
+    ).toBe("Едилхан Дидар");
+    expect(
+      subjectTitle({
+        type: "lpr",
+        subject: "036AFW14",
+        title: "036AFW14",
+        latest: base,
+      }),
+    ).toBe("036AFW14");
   });
 });

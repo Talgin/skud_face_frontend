@@ -4,17 +4,22 @@ import {
   EMPTY_FILTERS,
   type JournalFilters as Filters,
   type JournalEvent,
+  type JournalSubject,
   journalApi,
   journalLiveUrl,
+  type SubjectSort,
+  subjectTitle,
 } from "@/entities/journal";
 import { useCan } from "@/entities/role";
 import { t } from "@/shared/i18n";
 import { useAppSelector } from "@/shared/model";
 import { Button } from "@/shared/ui/button";
+import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { EventCard } from "./EventCard";
 import { EventDetail } from "./EventDetail";
 import { JournalFilters } from "./JournalFilters";
+import { SubjectCard } from "./SubjectCard";
 
 const PAGE = 60;
 const FRESH_MS = 6000;
@@ -49,6 +54,11 @@ export function AnalyticsJournal() {
       `${t("Камера")} ${e.camera_id}${e.camera_host ? ` · ${e.camera_host}` : ""}`,
     [cameras],
   );
+  const cameraNameById = useCallback(
+    (id: number) =>
+      cameras.find((c) => c.id === id)?.name ?? `${t("Камера")} ${id}`,
+    [cameras],
+  );
 
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [query, setQuery] = useState<Filters>(EMPTY_FILTERS); // filters after the text debounce
@@ -64,6 +74,28 @@ export function AnalyticsJournal() {
   const [showFilters, setShowFilters] = useState(true);
   const generation = useRef(0);
 
+  // «Уникальные»: one card per person (face id) / car (plate) instead of one per event
+  const [mode, setMode] = useState<"events" | "unique">("events");
+  const [sort, setSort] = useState<SubjectSort>("last");
+  const [subjects, setSubjects] = useState<JournalSubject[]>([]);
+  const [subjectsNext, setSubjectsNext] = useState<number | null>(null);
+  const [subjectsTotal, setSubjectsTotal] = useState<number | null>(null);
+  const [subjectsByType, setSubjectsByType] = useState<Record<string, number>>(
+    {},
+  );
+  const [subjectLabel, setSubjectLabel] = useState(""); // name of the subject whose events are shown
+  const unique = mode === "unique";
+
+  const openSubject = useCallback((s: JournalSubject) => {
+    setSubjectLabel(subjectTitle(s));
+    setFilters((f) => ({ ...f, subject: s.subject }));
+    setMode("events");
+  }, []);
+  const clearSubject = useCallback(() => {
+    setFilters((f) => ({ ...f, subject: "" }));
+    setSubjectLabel("");
+  }, []);
+
   // typing in the search box waits 400 ms; every other filter applies at once
   useEffect(() => {
     const delay = filters.q === query.q ? 0 : 400;
@@ -74,6 +106,22 @@ export function AnalyticsJournal() {
   // first page whenever the filters change
   useEffect(() => {
     const gen = ++generation.current;
+    if (unique) {
+      setLoading(true);
+      setError(null);
+      journalApi
+        .subjects(token, query, sort, 0, PAGE)
+        .then((page) => {
+          if (gen !== generation.current) return;
+          setSubjects(page.items);
+          setSubjectsNext(page.next_offset);
+          setSubjectsTotal(page.total);
+          setSubjectsByType(page.by_type);
+        })
+        .catch((e: Error) => gen === generation.current && setError(e.message))
+        .finally(() => gen === generation.current && setLoading(false));
+      return;
+    }
     setLoading(true);
     setError(null);
     journalApi
@@ -87,9 +135,24 @@ export function AnalyticsJournal() {
       })
       .catch((e: Error) => gen === generation.current && setError(e.message))
       .finally(() => gen === generation.current && setLoading(false));
-  }, [token, query]);
+  }, [token, query, unique, sort]);
 
   const loadMore = useCallback(() => {
+    if (unique) {
+      if (subjectsNext === null || loading) return;
+      const gen = generation.current;
+      setLoading(true);
+      journalApi
+        .subjects(token, query, sort, subjectsNext, PAGE)
+        .then((page) => {
+          if (gen !== generation.current) return;
+          setSubjects((prev) => [...prev, ...page.items]);
+          setSubjectsNext(page.next_offset);
+        })
+        .catch((e: Error) => setError(e.message))
+        .finally(() => setLoading(false));
+      return;
+    }
     if (!cursor || loading) return;
     const gen = generation.current;
     setLoading(true);
@@ -105,7 +168,7 @@ export function AnalyticsJournal() {
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [token, query, cursor, loading]);
+  }, [token, query, cursor, loading, unique, sort, subjectsNext]);
 
   // endless scroll: load the next page when the sentinel below the grid becomes visible
   const sentinel = useRef<HTMLDivElement>(null);
@@ -124,7 +187,7 @@ export function AnalyticsJournal() {
 
   // live: new events matching the filters are put on top as they arrive
   useEffect(() => {
-    if (!live || !token) return;
+    if (!live || !token || unique) return;
     const es = new EventSource(journalLiveUrl(query, token));
     es.onmessage = (msg) => {
       const e = JSON.parse(msg.data) as JournalEvent;
@@ -145,7 +208,7 @@ export function AnalyticsJournal() {
       );
     };
     return () => es.close();
-  }, [live, token, query]);
+  }, [live, token, query, unique]);
 
   return (
     <div className="flex gap-6 p-4 md:p-6">
@@ -155,7 +218,7 @@ export function AnalyticsJournal() {
             value={filters}
             onChange={setFilters}
             cameras={cameras}
-            byType={byType}
+            byType={unique ? subjectsByType : byType}
           />
         </aside>
       )}
@@ -165,12 +228,51 @@ export function AnalyticsJournal() {
           <h1 className="text-xl font-semibold">
             {t("Журнал видеоаналитики")}
           </h1>
+          <div className="inline-flex rounded-md border p-0.5">
+            {(
+              [
+                ["events", t("Все события")],
+                ["unique", t("Уникальные")],
+              ] as const
+            ).map(([m, label]) => (
+              <Button
+                key={m}
+                size="sm"
+                variant={mode === m ? "default" : "ghost"}
+                className="h-7"
+                onClick={() => {
+                  setMode(m);
+                  clearSubject();
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <span className="text-sm text-muted-foreground">
-            {t("Событий:")}{" "}
-            <span className="font-medium text-foreground">{total ?? "…"}</span>
+            {unique ? t("Уникальных:") : t("Событий:")}{" "}
+            <span className="font-medium text-foreground">
+              {(unique ? subjectsTotal : total) ?? "…"}
+            </span>
           </span>
+          {unique && (
+            <select
+              aria-label={t("Сортировка")}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SubjectSort)}
+              className="h-8 rounded-md border bg-background px-2 text-sm"
+            >
+              <option value="last">{t("Сначала недавние")}</option>
+              <option value="count">{t("Сначала частые")}</option>
+            </select>
+          )}
           <div className="ml-auto flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm">
+            <div
+              className={cn(
+                "flex items-center gap-2 text-sm",
+                unique && "hidden",
+              )}
+            >
               <Checkbox
                 id="journal-live"
                 checked={live}
@@ -193,29 +295,82 @@ export function AnalyticsJournal() {
           </div>
         </div>
 
+        {!unique && filters.subject && (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+            <span className="text-muted-foreground">{t("Все появления:")}</span>
+            <span className="font-medium">
+              {subjectLabel || filters.subject}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto h-7"
+              onClick={() => {
+                clearSubject();
+                setMode("unique");
+              }}
+            >
+              {t("← К уникальным")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7"
+              onClick={clearSubject}
+            >
+              {t("Показать все события")}
+            </Button>
+          </div>
+        )}
+
         {error && (
           <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        {!loading && !error && items.length === 0 && (
+        {unique &&
+          filters.types.length > 0 &&
+          filters.types.every((ty) => ty === "ppe") && (
+            <div className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
+              {t(
+                "У событий СИЗ нет идентификатора человека: уникальные считаются только по лицам и номерам",
+              )}
+            </div>
+          )}
+
+        {!loading && !error && (unique ? subjects : items).length === 0 && (
           <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-            {t("Нет событий за последние 7 дней по выбранным фильтрам")}
+            {unique
+              ? t(
+                  "Нет людей и номеров за последние 7 дней по выбранным фильтрам",
+                )
+              : t("Нет событий за последние 7 дней по выбранным фильтрам")}
           </div>
         )}
 
         <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
-          {items.map((e) => (
-            <EventCard
-              key={e.id}
-              event={e}
-              cameraName={cameraName(e)}
-              token={token}
-              fresh={fresh.has(e.id)}
-              onOpen={() => setSelected(e)}
-            />
-          ))}
+          {unique &&
+            subjects.map((s) => (
+              <SubjectCard
+                key={`${s.type}:${s.subject}`}
+                subject={s}
+                cameraName={cameraNameById}
+                token={token}
+                onOpen={() => openSubject(s)}
+              />
+            ))}
+          {!unique &&
+            items.map((e) => (
+              <EventCard
+                key={e.id}
+                event={e}
+                cameraName={cameraName(e)}
+                token={token}
+                fresh={fresh.has(e.id)}
+                onOpen={() => setSelected(e)}
+              />
+            ))}
         </div>
 
         <div ref={sentinel} className="h-8" />
@@ -224,7 +379,7 @@ export function AnalyticsJournal() {
             {t("Загрузка…")}
           </p>
         )}
-        {!loading && cursor && (
+        {!loading && (unique ? subjectsNext !== null : cursor) && (
           <div className="text-center">
             <Button variant="outline" onClick={loadMore}>
               {t("Показать ещё")}
