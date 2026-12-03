@@ -10,6 +10,7 @@ export function filtersToParams(f: JournalFilters): URLSearchParams {
   if (f.violationsOnly) p.set("violation", "true");
   if (f.tags.length) p.set("tags", f.tags.join(","));
   if (f.q.trim()) p.set("q", f.q.trim());
+  if (f.subject) p.set("subject", f.subject);
   return p;
 }
 

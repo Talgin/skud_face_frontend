@@ -461,4 +461,22 @@ export const en: Record<string, string> = {
   "{n} ч назад": "{n} h ago",
   "{n} к/с": "{n} fps",
   "последний кадр {when}": "last frame {when}",
+  "Все события": "All events",
+  Уникальные: "Unique",
+  "Уникальных:": "Unique:",
+  Сортировка: "Sort",
+  "Сначала недавние": "Recently seen first",
+  "Сначала частые": "Most frequent first",
+  "Все появления:": "All appearances:",
+  "← К уникальным": "← Back to unique",
+  "Показать все события": "Show all events",
+  "Показать все появления": "Show all appearances",
+  "У событий СИЗ нет идентификатора человека: уникальные считаются только по лицам и номерам":
+    "PPE events carry no person ID: unique counts cover faces and plates only",
+  "Нет людей и номеров за последние 7 дней по выбранным фильтрам":
+    "No people or plates in the last 7 days for the selected filters",
+  Появлений: "Appearances",
+  Впервые: "First seen",
+  "Последний раз": "Last seen",
+  "Камер: {n}": "{n} cameras",
 };

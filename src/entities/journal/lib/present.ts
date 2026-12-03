@@ -1,5 +1,5 @@
 import { t } from "@/shared/i18n";
-import type { JournalEvent } from "../model/types";
+import type { JournalEvent, JournalSubject } from "../model/types";
 // How each analytics type looks on a card and in the detail view. A new analytics type = one entry here
 // (plus its adapter in trt-journal); types without an entry fall back to the generic look.
 
@@ -174,4 +174,14 @@ const LOOKS: Record<string, TypeLook> = { face, ppe, lpr };
 
 export function lookOf(type: string): TypeLook {
   return LOOKS[type] ?? generic;
+}
+
+// Name of a unique person / car: unknown faces have no name, so they show a short form of their face id.
+export function subjectTitle(
+  s: Pick<JournalSubject, "type" | "subject" | "title" | "latest">,
+): string {
+  if (s.type === "face" && !s.latest.data.is_known) {
+    return `${t("Неизвестный")} #${s.subject.slice(0, 6)}`;
+  }
+  return s.title || s.subject;
 }

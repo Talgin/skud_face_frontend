@@ -11,6 +11,7 @@ export {
   colorName,
   type Field,
   lookOf,
+  subjectTitle,
   type TypeLook,
 } from "./lib/present";
 export { filtersToParams, setTag, tagValue } from "./lib/query";
@@ -20,4 +21,7 @@ export {
   type JournalEventType,
   type JournalFilters,
   type JournalPage,
+  type JournalSubject,
+  type SubjectPage,
+  type SubjectSort,
 } from "./model/types";

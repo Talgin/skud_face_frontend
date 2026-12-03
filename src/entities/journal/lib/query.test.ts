@@ -16,6 +16,7 @@ describe("filtersToParams", () => {
       violationsOnly: true,
       tags: ["helmet:no", "color:red"],
       q: "  123ABC ",
+      subject: "036AFW14",
     });
     expect(p.get("types")).toBe("ppe,face");
     expect(p.get("camera_ids")).toBe("5,7");
@@ -24,6 +25,7 @@ describe("filtersToParams", () => {
     expect(p.get("violation")).toBe("true");
     expect(p.get("tags")).toBe("helmet:no,color:red");
     expect(p.get("q")).toBe("123ABC");
+    expect(p.get("subject")).toBe("036AFW14");
   });
 });
 

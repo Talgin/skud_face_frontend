@@ -14,6 +14,28 @@ export type JournalEvent = {
   has_crop: boolean;
   has_frame: boolean;
   data: Record<string, unknown>;
+  subject?: string | null; // who/what it is about: face id or plate (none for PPE)
+};
+
+// One person (by face id) or car (by plate) and how often it was seen: GET /api/journal/subjects.
+export type JournalSubject = {
+  type: JournalEventType;
+  subject: string;
+  title: string;
+  count: number;
+  first_ts: string;
+  last_ts: string;
+  camera_ids: number[];
+  latest: JournalEvent;
+};
+
+export type SubjectSort = "last" | "count";
+
+export type SubjectPage = {
+  items: JournalSubject[];
+  total: number;
+  by_type: Record<string, number>;
+  next_offset: number | null;
 };
 
 export type JournalPage = {
@@ -31,6 +53,7 @@ export type JournalFilters = {
   violationsOnly: boolean;
   tags: string[]; // key:value, all must match (e.g. "helmet:no", "color:red")
   q: string; // text in the title: name, plate number
+  subject: string; // only this person's / car's events ("" = all)
 };
 
 export const EMPTY_FILTERS: JournalFilters = {
@@ -39,4 +62,5 @@ export const EMPTY_FILTERS: JournalFilters = {
   violationsOnly: false,
   tags: [],
   q: "",
+  subject: "",
 };
