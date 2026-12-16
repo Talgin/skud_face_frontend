@@ -75,6 +75,18 @@ export type CameraItem = {
   error?: string;
 };
 
+// camera_live_view / camera_snapshot_at / camera_recording: a frame or clip from NVIDIA VIOS,
+// stored as a chat attachment
+export type CameraMediaItem = {
+  attachment_id: string;
+  kind: "image" | "video";
+  camera_id: number;
+  camera_name: string;
+  time: string;
+  time_to?: string;
+  live: boolean;
+};
+
 export type BlockData =
   | {
       type: "events";
@@ -86,6 +98,7 @@ export type BlockData =
   | { type: "recognitions"; total: number | null; items: RecognitionItem[] }
   | { type: "journal"; total: number | null; items: JournalItem[] }
   | { type: "cameras"; items: CameraItem[] }
+  | { type: "camera_media"; items: CameraMediaItem[] }
   | { type: "video_job"; job_id: string }
   | { type: "video_jobs"; job_ids: string[] }
   | { type: "error"; tool: string; message: string };

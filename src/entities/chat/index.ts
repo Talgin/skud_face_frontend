@@ -5,6 +5,7 @@ export type {
   Attachment,
   BlockData,
   CameraItem,
+  CameraMediaItem,
   ChatMessage,
   Conversation,
   EventItem,
