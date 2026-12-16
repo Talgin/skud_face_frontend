@@ -479,4 +479,19 @@ export const en: Record<string, string> = {
   Впервые: "First seen",
   "Последний раз": "Last seen",
   "Камер: {n}": "{n} cameras",
+  "Прямой эфир": "Live",
+  Смотреть: "Watch",
+  "Камера не запущена": "The camera is not running",
+  "Камера {id}": "Camera {id}",
+  "Камера {id}, прямой эфир": "Camera {id}, live",
+  "Подключение…": "Connecting…",
+  "Не удалось показать камеру. Проверьте, что она запущена.":
+    "Could not show the camera. Check that it is running.",
+  "Прямой эфир: WebRTC (минимальная задержка)": "Live: WebRTC (lowest delay)",
+  "Прямой эфир: HLS (задержка несколько секунд)":
+    "Live: HLS (a few seconds of delay)",
+  "Камера сейчас": "Camera now",
+  "Кадр из записи": "Frame from the recording",
+  "Запись с камеры": "Camera recording",
+  СЕЙЧАС: "NOW",
 };

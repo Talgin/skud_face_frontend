@@ -8,18 +8,22 @@ import {
   ScanFace,
   Search,
   Users,
+  Video,
   XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { searchImageUrl } from "@/entities/appearance-search";
 import {
   type CameraItem,
+  type CameraMediaItem,
+  CHAT_BASE,
   chatApi,
   type EventItem,
   type FaceItem,
   type JournalItem,
   type RecognitionItem,
   type ToolBlock,
+  uploadUrl,
   type VideoJob,
 } from "@/entities/chat";
 import { journalImageUrl, lookOf } from "@/entities/journal";
@@ -57,6 +61,9 @@ const TOOL_LABEL: Record<string, string> = {
   set_camera_active: t("Управление камерой"),
   process_video: t("Обработка видео"),
   video_status: t("Статус обработки видео"),
+  camera_live_view: t("Камера сейчас"),
+  camera_snapshot_at: t("Кадр из записи"),
+  camera_recording: t("Запись с камеры"),
 };
 
 const TOOL_ICON: Record<string, typeof Search> = {
@@ -69,6 +76,9 @@ const TOOL_ICON: Record<string, typeof Search> = {
   set_camera_active: Camera,
   process_video: Film,
   video_status: Film,
+  camera_live_view: Video,
+  camera_snapshot_at: Camera,
+  camera_recording: Film,
 };
 
 function toolTitle(b: ToolBlock): string {
@@ -134,6 +144,9 @@ export function ToolCard({
             />
           )}
           {data.type === "cameras" && <CamerasTable items={data.items} />}
+          {data.type === "camera_media" && (
+            <CameraMediaGrid items={data.items} actions={actions} />
+          )}
           {data.type === "video_job" && (
             <VideoJobCard jobId={data.job_id} actions={actions} />
           )}
@@ -152,6 +165,61 @@ export function ToolCard({
           )}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+// frames and clips from the video storage (NVIDIA VIOS), served by trt-chat as attachments
+function CameraMediaGrid({
+  items,
+  actions,
+}: {
+  items: CameraMediaItem[];
+  actions: BlockActions;
+}) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {items.map((m) => {
+        const src = uploadUrl(
+          `${CHAT_BASE}/uploads/${m.attachment_id}`,
+          actions.token,
+        );
+        const caption = `${m.camera_name} · ${m.time}${m.time_to ? ` – ${m.time_to.slice(11)}` : ""}`;
+        return (
+          <figure key={m.attachment_id} className="space-y-1">
+            {m.kind === "video" ? (
+              // biome-ignore lint/a11y/useMediaCaption: CCTV footage has no audio track
+              <video
+                src={src}
+                controls
+                preload="metadata"
+                className="w-full rounded-lg bg-black"
+              />
+            ) : (
+              <button
+                type="button"
+                className="block w-full"
+                onClick={() => actions.openImage(src, caption)}
+              >
+                <img
+                  src={src}
+                  alt={caption}
+                  onError={onImgError}
+                  className="w-full rounded-lg object-cover"
+                />
+              </button>
+            )}
+            <figcaption className="text-xs text-muted-foreground">
+              {m.live && (
+                <span className="mr-1 rounded bg-red-600 px-1 text-[10px] font-semibold text-white">
+                  {t("СЕЙЧАС")}
+                </span>
+              )}
+              {caption}
+            </figcaption>
+          </figure>
+        );
+      })}
     </div>
   );
 }

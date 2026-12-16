@@ -9,6 +9,7 @@ import {
 } from "@/entities/camera";
 import { usePointsQuery } from "@/entities/point";
 import { Can } from "@/entities/role";
+import { LiveButton } from "@/features/camera-live";
 import { t } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { TableSkeleton } from "@/shared/ui/table-skeleton";
@@ -23,8 +24,8 @@ export function CamerasPage() {
   }
 
   const mappedCamerasTableColumns = useMemo(
-    () =>
-      camerasTableColumns.map((column: ColumnDef<Camera>) => {
+    () => [
+      ...camerasTableColumns.map((column: ColumnDef<Camera>) => {
         if (!("accessorKey" in column) || column.accessorKey !== "pointId") {
           return column;
         }
@@ -48,6 +49,21 @@ export function CamerasPage() {
           },
         };
       }),
+      {
+        id: "live",
+        header: () => <span>{t("Прямой эфир")}</span>,
+        cell: ({ row }) => (
+          <LiveButton
+            cameraId={row.original.id}
+            name={
+              row.original.serialNumber ||
+              t("Камера {id}", { id: row.original.id })
+            }
+            disabled={!row.original.isActivated}
+          />
+        ),
+      } satisfies ColumnDef<Camera>,
+    ],
     [points],
   );
 
