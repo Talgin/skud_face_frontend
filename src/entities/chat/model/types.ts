@@ -89,6 +89,9 @@ export type CameraMediaItem = {
   live: boolean;
 };
 
+// camera_summary: what happened on a camera over a range, from the captions of its recording
+export type CameraSummaryMoment = { time: string; text: string }; // time: ISO UTC
+
 export type BlockData =
   | {
       type: "events";
@@ -101,6 +104,15 @@ export type BlockData =
   | { type: "journal"; total: number | null; items: JournalItem[] }
   | { type: "cameras"; items: CameraItem[] }
   | { type: "camera_media"; items: CameraMediaItem[] }
+  | {
+      type: "camera_summary";
+      camera_id: number;
+      camera_name: string;
+      from: string;
+      to: string;
+      summary: string;
+      moments: CameraSummaryMoment[];
+    }
   | { type: "video_job"; job_id: string }
   | { type: "video_jobs"; job_ids: string[] }
   | { type: "error"; tool: string; message: string };

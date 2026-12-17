@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import {
   AlertTriangle,
   Camera,
@@ -7,6 +8,7 @@ import {
   Loader2,
   ScanFace,
   Search,
+  Sparkles,
   Users,
   Video,
   XCircle,
@@ -14,6 +16,7 @@ import {
 import { useEffect, useState } from "react";
 import { searchImageUrl } from "@/entities/appearance-search";
 import {
+  type BlockData,
   type CameraItem,
   type CameraMediaItem,
   CHAT_BASE,
@@ -27,7 +30,10 @@ import {
   type VideoJob,
 } from "@/entities/chat";
 import { journalImageUrl, lookOf } from "@/entities/journal";
-import type { EventMoment } from "@/features/camera-recording";
+import {
+  type EventMoment,
+  EventVideoButton,
+} from "@/features/camera-recording";
 import { t } from "@/shared/i18n";
 import { mediaUrl } from "@/shared/lib";
 import { type FrameBox, toFrameBox } from "@/shared/lib/frameBox";
@@ -70,6 +76,7 @@ const TOOL_LABEL: Record<string, string> = {
   camera_live_view: t("Камера сейчас"),
   camera_snapshot_at: t("Кадр из записи"),
   camera_recording: t("Запись с камеры"),
+  camera_summary: t("Что происходило на камере"),
 };
 
 const TOOL_ICON: Record<string, typeof Search> = {
@@ -85,6 +92,7 @@ const TOOL_ICON: Record<string, typeof Search> = {
   camera_live_view: Video,
   camera_snapshot_at: Camera,
   camera_recording: Film,
+  camera_summary: Sparkles,
 };
 
 function toolTitle(b: ToolBlock): string {
@@ -153,6 +161,7 @@ export function ToolCard({
           {data.type === "camera_media" && (
             <CameraMediaGrid items={data.items} actions={actions} />
           )}
+          {data.type === "camera_summary" && <CameraSummaryCard data={data} />}
           {data.type === "video_job" && (
             <VideoJobCard jobId={data.job_id} actions={actions} />
           )}
@@ -171,6 +180,41 @@ export function ToolCard({
           )}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+// camera_summary: the summary of a range and its notable moments, each with its video (±10 s)
+function CameraSummaryCard({
+  data,
+}: {
+  data: Extract<BlockData, { type: "camera_summary" }>;
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="text-xs text-muted-foreground">
+        {data.camera_name} · {format(new Date(data.from), "dd.MM HH:mm")} –{" "}
+        {format(new Date(data.to), "dd.MM HH:mm")}
+      </div>
+      <p className="whitespace-pre-line text-sm">{data.summary}</p>
+      {data.moments.length > 0 && (
+        <ul className="space-y-1.5">
+          {data.moments.map((m) => (
+            <li key={m.time} className="flex items-start gap-2 text-sm">
+              <span className="font-mono text-xs leading-7 text-amber-600 tabular-nums">
+                {format(new Date(m.time), "HH:mm:ss")}
+              </span>
+              <span className="flex-1 leading-7">{m.text}</span>
+              <EventVideoButton
+                cameraId={data.camera_id}
+                ts={m.time}
+                title={m.text}
+                className="h-7 shrink-0 text-xs"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

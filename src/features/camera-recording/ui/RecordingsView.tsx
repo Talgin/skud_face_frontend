@@ -11,16 +11,26 @@ import {
   hasNextPiece,
   hasPrevPiece,
   lastDays,
+  type Moment,
+  momentLayout,
+  parseSummary,
   parseTimeline,
   pieceRange,
   reasonOf,
   SEGMENT_S,
   snapToRecorded,
+  summaryErrorMessage,
+  summaryRange,
+  summaryUrl,
   type Timeline,
   timeAt,
   timelineUrl,
 } from "../lib/recording";
 import { ClipPlayer } from "./ClipPlayer";
+import { type SummaryState, SummaryPanel } from "./SummaryPanel";
+
+/** A moment is played from a little before it. */
+const MOMENT_LEAD_MS = 10_000;
 
 type TimelineState =
   | { kind: "loading" }
@@ -48,6 +58,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
   const [timeline, setTimeline] = useState<TimelineState>({ kind: "loading" });
   const [start, setStart] = useState<number | null>(null);
   const [hint, setHint] = useState<string | null>(null);
+  const [summary, setSummary] = useState<SummaryState>({ kind: "idle" });
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -68,6 +79,39 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
       });
     return () => ctl.abort();
   }, [cameraId, day, token]);
+
+  async function askSummary() {
+    if (timeline.kind !== "ready") return;
+    const range = summaryRange(timeline.tl);
+    if (!range) return;
+    setSummary({ kind: "loading" });
+    try {
+      const r = await fetch(summaryUrl(cameraId, range.start, range.end), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const body = await r.json().catch(() => null);
+      if (r.ok && body)
+        setSummary({ kind: "ready", summary: parseSummary(body) });
+      else
+        setSummary({
+          kind: "error",
+          message: summaryErrorMessage(
+            r.status === 401 ? "unauthorized" : String(body?.reason ?? ""),
+          ),
+        });
+    } catch {
+      setSummary({ kind: "error", message: summaryErrorMessage("") });
+    }
+  }
+
+  function playMoment(m: Moment) {
+    if (timeline.kind !== "ready") return;
+    const from = snapToRecorded(m.at - MOMENT_LEAD_MS, timeline.tl.segments);
+    if (from !== null) {
+      setHint(null);
+      setStart(from);
+    }
+  }
 
   function pick(e: React.MouseEvent<HTMLButtonElement>) {
     if (timeline.kind !== "ready") return;
@@ -97,6 +141,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
             onClick={() => {
               setDay(d);
               setHint(null);
+              setSummary({ kind: "idle" }); // another day: its own summary
             }}
           >
             {dayLabel(d, i)}
@@ -123,6 +168,17 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
                   }}
                 />
               ))}
+              {summary.kind === "ready" &&
+                momentLayout(timeline.tl, summary.summary.moments).map(
+                  ({ left, moment }) => (
+                    <span
+                      key={moment.at}
+                      title={`${format(moment.at, "HH:mm")} · ${moment.text}`}
+                      className="absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-amber-500"
+                      style={{ left: `${left}%` }}
+                    />
+                  ),
+                )}
               {start !== null &&
                 start >= timeline.tl.from &&
                 start < timeline.tl.to && (
@@ -161,6 +217,15 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
                 ))}
         </p>
       </div>
+
+      <SummaryPanel
+        state={summary}
+        onAsk={askSummary}
+        onMoment={playMoment}
+        disabled={
+          timeline.kind !== "ready" || !timeline.tl.segments.length
+        }
+      />
 
       {piece && start !== null && (
         <div className="space-y-2">
