@@ -65,6 +65,8 @@ export class Watcher {
       this.apiCalls.push(call);
       // evidence images expire before their events (frames 2 days, events 7); the UI shows "Кадр удалён"
       if (r.status() === 404 && /\/image\/(frame|crop)/.test(url)) return;
+      // a camera without recording, or a time outside it: the player says so («Запись недоступна» ...)
+      if (r.status() === 404 && /\/api\/chat\/recordings\//.test(url)) return;
       if (r.status() >= 400) this.problems.push({ kind: `HTTP ${r.status()}`, detail: `${call.method} ${call.url}` });
     });
     page.on("requestfailed", (r) => {

@@ -10,6 +10,7 @@ import {
 import { usePointsQuery } from "@/entities/point";
 import { Can } from "@/entities/role";
 import { LiveButton } from "@/features/camera-live";
+import { RecordingsButton } from "@/features/camera-recording";
 import { t } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { TableSkeleton } from "@/shared/ui/table-skeleton";
@@ -54,6 +55,20 @@ export function CamerasPage() {
         header: () => <span>{t("Прямой эфир")}</span>,
         cell: ({ row }) => (
           <LiveButton
+            cameraId={row.original.id}
+            name={
+              row.original.serialNumber ||
+              t("Камера {id}", { id: row.original.id })
+            }
+            disabled={!row.original.isActivated}
+          />
+        ),
+      } satisfies ColumnDef<Camera>,
+      {
+        id: "recordings",
+        header: () => <span>{t("Записи")}</span>,
+        cell: ({ row }) => (
+          <RecordingsButton
             cameraId={row.original.id}
             name={
               row.original.serialNumber ||

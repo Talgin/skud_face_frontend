@@ -86,6 +86,20 @@ test.describe("analytics journal", () => {
     expect(problems()).toEqual([]);
   });
 
+  test("an event's video (±10 s) plays or says why not", async ({ page }) => {
+    const card = main(page).locator("button").filter({ hasText: /Камера \d+/ }).first();
+    test.skip((await card.count()) === 0, "no events");
+    await card.click();
+    const detail = page.getByRole("dialog").first();
+    await detail.getByRole("button", { name: /Видео ±10 с/ }).click();
+    // VIOS cuts the clip (a few seconds), then the player, or one of the readable reasons
+    await expect(
+      detail.locator("video").or(detail.getByText(/Запись недоступна|Камера не записывается|Сервис записи недоступен/)).first(),
+    ).toBeVisible({ timeout: 60_000 });
+    await page.keyboard.press("Escape");
+    expect(problems()).toEqual([]);
+  });
+
   test("«Уникальные» shows each person / car once and opens its appearances", async ({ page }) => {
     await main(page).getByRole("button", { name: "Уникальные", exact: true }).click();
     await settle(page, 2500);
