@@ -19,9 +19,11 @@ import {
   type ToolBlock,
   uploadUrl,
 } from "@/entities/chat";
+import { type EventMoment, EventVideoSheet } from "@/features/camera-recording";
 import { t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { useAppSelector } from "@/shared/model";
+import { Button } from "@/shared/ui/button";
 import { FrameWithBox } from "@/shared/ui/frame-with-box";
 import { type BlockActions, type ImageBox, ToolCard } from "./blocks";
 import { Composer, type PendingFile } from "./Composer";
@@ -82,7 +84,9 @@ export function Chat({ convId, onSelect }: Props) {
     src: string;
     caption?: string;
     box?: ImageBox;
+    moment?: EventMoment;
   }>();
+  const [eventVideo, setEventVideo] = useState<EventMoment | null>(null);
   const [dragging, setDragging] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string }>();
 
@@ -324,7 +328,8 @@ export function Chat({ convId, onSelect }: Props) {
   const actions: BlockActions = useMemo(
     () => ({
       token,
-      openImage: (src, caption, box) => setLightbox({ src, caption, box }),
+      openImage: (src, caption, box, moment) =>
+        setLightbox({ src, caption, box, moment }),
       suggest: (text) => send(text),
     }),
     [token, send],
@@ -626,6 +631,25 @@ export function Chat({ convId, onSelect }: Props) {
           )}
         </button>
       )}
+      {lightbox?.moment && (
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          className="fixed right-4 top-4 z-[60]"
+          onClick={() => {
+            setEventVideo(lightbox.moment ?? null);
+            setLightbox(undefined);
+          }}
+        >
+          <Film className="mr-1 h-4 w-4" />
+          {t("Видео ±10 с")}
+        </Button>
+      )}
+      <EventVideoSheet
+        moment={eventVideo}
+        onClose={() => setEventVideo(null)}
+      />
     </div>
   );
 }

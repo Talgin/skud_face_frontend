@@ -27,6 +27,7 @@ import {
   type VideoJob,
 } from "@/entities/chat";
 import { journalImageUrl, lookOf } from "@/entities/journal";
+import type { EventMoment } from "@/features/camera-recording";
 import { t } from "@/shared/i18n";
 import { mediaUrl } from "@/shared/lib";
 import { type FrameBox, toFrameBox } from "@/shared/lib/frameBox";
@@ -40,7 +41,12 @@ export type ImageBox = {
 
 export type BlockActions = {
   token?: string;
-  openImage: (src: string, caption?: string, box?: ImageBox) => void;
+  openImage: (
+    src: string,
+    caption?: string,
+    box?: ImageBox,
+    moment?: EventMoment,
+  ) => void;
   suggest: (text: string) => void;
 };
 
@@ -514,6 +520,13 @@ function JournalGrid({
                           : e.type === "ppe"
                             ? "good"
                             : "neutral",
+                      }
+                    : undefined,
+                  e.ts && e.camera_id != null
+                    ? {
+                        cameraId: e.camera_id,
+                        ts: e.ts,
+                        title: e.title ?? undefined,
                       }
                     : undefined,
                 )

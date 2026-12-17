@@ -1,8 +1,12 @@
 import { format } from "date-fns";
+import { Film } from "lucide-react";
+import { useEffect, useState } from "react";
 import { type JournalEvent, journalImageUrl, lookOf } from "@/entities/journal";
+import { EventClip } from "@/features/camera-recording";
 import { t } from "@/shared/i18n";
 import { toFrameBox } from "@/shared/lib/frameBox";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
+import { Button } from "@/shared/ui/button";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
 import { FrameWithBox } from "@/shared/ui/frame-with-box";
 import {
@@ -21,6 +25,13 @@ type Props = {
 };
 
 export function EventDetail({ event, cameraName, token, onClose }: Props) {
+  // the event's video (±10 s) plays here, above the pictures, once asked for
+  const [video, setVideo] = useState(false);
+  const eventId = event?.id;
+  useEffect(() => {
+    if (eventId !== undefined) setVideo(false);
+  }, [eventId]);
+  const hasCamera = event?.camera_id != null;
   return (
     <Sheet open={event !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
@@ -51,6 +62,25 @@ export function EventDetail({ event, cameraName, token, onClose }: Props) {
                 )}
               </SheetDescription>
             </SheetHeader>
+
+            <div className="mt-4 space-y-3">
+              <Button
+                type="button"
+                size="sm"
+                variant={video ? "secondary" : "outline"}
+                disabled={!hasCamera}
+                title={
+                  hasCamera ? t("Видео события") : t("У события нет камеры")
+                }
+                onClick={() => setVideo((v) => !v)}
+              >
+                <Film className="mr-1 h-4 w-4" />
+                {video ? t("Скрыть видео") : t("Видео ±10 с")}
+              </Button>
+              {video && hasCamera && (
+                <EventClip cameraId={event.camera_id} ts={event.ts} />
+              )}
+            </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_2fr]">
               <EvidenceImage

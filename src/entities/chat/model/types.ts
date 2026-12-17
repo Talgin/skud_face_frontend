@@ -56,6 +56,8 @@ export type JournalItem = {
   type: string;
   title: string | null;
   when: string | null;
+  /** ISO 8601, UTC (for the event's video); missing in chats saved before it was sent */
+  ts?: string;
   camera_id: number | null;
   camera_name: string;
   violation: boolean;
