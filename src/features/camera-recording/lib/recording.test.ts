@@ -1,16 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
   barLayout,
+  captionAt,
+  captionsUrl,
+  checkpoints,
   clipErrorMessage,
   clipUrl,
   eventClipRange,
   hasNextPiece,
   hasPrevPiece,
   lastDays,
+  momentLayout,
+  parseCaptions,
+  parseSummary,
   parseTimeline,
   pieceRange,
   reasonOf,
   snapToRecorded,
+  summaryRange,
+  summaryUrl,
   timeAt,
   timelineUrl,
 } from "./recording";
@@ -102,5 +110,66 @@ describe("recordings of a day", () => {
       "2026-02-26",
       "2026-02-25",
     ]);
+  });
+});
+
+describe("captions and summaries", () => {
+  const at = (iso: string) => Date.parse(iso);
+  const caps = parseCaptions({
+    items: [
+      { start: "2026-12-15T04:00:00.000Z", end: "2026-12-15T04:01:00.000Z", caption: "Пусто", activity: "none", people: 0 },
+      { start: "2026-12-15T04:01:00.000Z", end: "2026-12-15T04:02:00.000Z", caption: "Двое у ворот", activity: "low", people: 2 },
+      { start: "2026-12-15T04:02:00.000Z", end: "2026-12-15T04:03:00.000Z", caption: "Толпа", activity: "busy", people: 9 },
+    ],
+  });
+
+  it("are asked for with the range in UTC", () => {
+    const s = new Date("2026-12-15T04:00:30Z");
+    const e = new Date("2026-12-15T04:05:30Z");
+    expect(captionsUrl(2, s, e)).toBe(
+      "/api/chat/recordings/2/captions?start=2026-12-15T04%3A00%3A30.000Z&end=2026-12-15T04%3A05%3A30.000Z",
+    );
+    expect(summaryUrl(2, s, e)).toContain("/api/chat/recordings/2/summary?start=");
+  });
+
+  it("an unknown activity reads as low", () => {
+    expect(caps.map((c) => c.activity)).toEqual(["none", "low", "low"]);
+  });
+
+  it("the caption of the moment being played", () => {
+    expect(captionAt(caps, at("2026-12-15T04:01:30Z"))?.caption).toBe("Двое у ворот");
+    expect(captionAt(caps, at("2026-12-15T04:01:00Z"))?.caption).toBe("Двое у ворот");
+    expect(captionAt(caps, at("2026-12-15T04:05:00Z"))).toBeNull();
+  });
+
+  it("checkpoints sit on the clip's strip; one begun before the clip is pinned to its start", () => {
+    const pts = checkpoints(caps, at("2026-12-15T04:00:30Z"), at("2026-12-15T04:02:30Z"));
+    expect(pts.map((p) => Math.round(p.left))).toEqual([0, 25, 75]);
+    expect(checkpoints(caps, at("2026-12-15T05:00:00Z"), at("2026-12-15T05:05:00Z"))).toEqual([]);
+  });
+
+  it("summary moments go on the day's bar, the range ends now for today", () => {
+    const tl = parseTimeline({
+      day: "2026-12-15",
+      from: "2026-12-14T19:00:00.000Z",
+      to: "2026-12-15T19:00:00.000Z",
+      segments: [],
+    });
+    const s = parseSummary({
+      from: "2026-12-14T19:00:00.000Z",
+      to: "2026-12-15T05:00:00.000Z",
+      summary: "Утро",
+      moments: [
+        { time: "2026-12-15T01:00:00.000Z", text: "Пришли" },
+        { time: "2026-12-16T01:00:00.000Z", text: "Не этот день" },
+      ],
+      captions: 600,
+    });
+    expect(momentLayout(tl, s.moments).map((m) => [Math.round(m.left), m.moment.text])).toEqual([[25, "Пришли"]]);
+    const r = summaryRange(tl, at("2026-12-15T05:00:00Z"));
+    expect(r?.start.toISOString()).toBe("2026-12-14T19:00:00.000Z");
+    expect(r?.end.toISOString()).toBe("2026-12-15T04:59:55.000Z");
+    expect(summaryRange(tl, at("2026-12-14T18:00:00Z"))).toBeNull();
+    expect(summaryRange(tl, at("2026-12-20T00:00:00Z"))?.end.toISOString()).toBe("2026-12-15T19:00:00.000Z");
   });
 });

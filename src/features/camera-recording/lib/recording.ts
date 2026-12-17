@@ -164,3 +164,131 @@ export function hasNextPiece(start: number, now: number = Date.now()): boolean {
 export function hasPrevPiece(start: number, now: number = Date.now()): boolean {
   return start - SEGMENT_S * 1000 > now - KEEP_DAYS * 24 * 3600 * 1000;
 }
+
+// --- what the recording shows, in words (trt-chat captions) ---------------------------------
+// A vision model describes each camera's recording minute by minute; a summary of a range is
+// written from those captions, with its notable moments.
+
+export type Activity = "none" | "low" | "high";
+
+export type Caption = {
+  start: number; // ms since epoch
+  end: number;
+  caption: string;
+  activity: Activity;
+  people: number;
+};
+
+export type Moment = { at: number; text: string }; // at: ms since epoch
+
+export type Summary = {
+  from: number;
+  to: number;
+  summary: string;
+  moments: Moment[];
+  captions: number;
+};
+
+export function captionsUrl(cameraId: number, start: Date, end: Date): string {
+  const q = new URLSearchParams({
+    start: start.toISOString(),
+    end: end.toISOString(),
+  });
+  return `${CHAT_BASE}/recordings/${cameraId}/captions?${q}`;
+}
+
+export function summaryUrl(cameraId: number, start: Date, end: Date): string {
+  const q = new URLSearchParams({
+    start: start.toISOString(),
+    end: end.toISOString(),
+  });
+  return `${CHAT_BASE}/recordings/${cameraId}/summary?${q}`;
+}
+
+export function parseCaptions(body: {
+  items: {
+    start: string;
+    end: string;
+    caption: string;
+    activity: string;
+    people: number;
+  }[];
+}): Caption[] {
+  return body.items.map((c) => ({
+    start: Date.parse(c.start),
+    end: Date.parse(c.end),
+    caption: c.caption,
+    activity: (["none", "low", "high"].includes(c.activity)
+      ? c.activity
+      : "low") as Activity,
+    people: c.people ?? 0,
+  }));
+}
+
+export function parseSummary(body: {
+  from: string;
+  to: string;
+  summary: string;
+  moments: { time: string; text: string }[];
+  captions: number;
+}): Summary {
+  return {
+    from: Date.parse(body.from),
+    to: Date.parse(body.to),
+    summary: body.summary,
+    moments: body.moments.map((m) => ({ at: Date.parse(m.time), text: m.text })),
+    captions: body.captions,
+  };
+}
+
+/** The caption that covers the moment `at` (ms), if any. */
+export function captionAt(captions: Caption[], at: number): Caption | null {
+  return captions.find((c) => c.start <= at && at < c.end) ?? null;
+}
+
+/**
+ * Checkpoints on a clip's own strip: each caption that starts inside [start, end] (ms), at its
+ * place in percent; a caption that began before the clip is pinned to its start.
+ */
+export function checkpoints(
+  captions: Caption[],
+  start: number,
+  end: number,
+): { left: number; cap: Caption }[] {
+  const span = end - start;
+  if (span <= 0) return [];
+  return captions
+    .filter((c) => c.end > start && c.start < end)
+    .map((c) => ({
+      cap: c,
+      left: (Math.max(c.start, start) - start) / span * 100,
+    }));
+}
+
+/** Where moments (ms) sit on the day's bar, in percent; moments outside the day are left out. */
+export function momentLayout(
+  tl: Timeline,
+  moments: Moment[],
+): { left: number; moment: Moment }[] {
+  const span = tl.to - tl.from;
+  if (span <= 0) return [];
+  return moments
+    .filter((m) => m.at >= tl.from && m.at <= tl.to)
+    .map((m) => ({ moment: m, left: ((m.at - tl.from) / span) * 100 }));
+}
+
+/** The summary's range for a day: from its start until now (today) or its end. */
+export function summaryRange(
+  tl: Timeline,
+  now: number = Date.now(),
+): { start: Date; end: Date } | null {
+  const end = Math.min(tl.to, now - LIVE_EDGE_S * 1000);
+  return end > tl.from ? { start: new Date(tl.from), end: new Date(end) } : null;
+}
+
+export function summaryErrorMessage(reason: string): string {
+  if (reason === "no_captions")
+    return t("Описаний за этот период ещё нет");
+  if (reason === "unauthorized") return t("Сессия истекла, войдите заново");
+  return t("Сводка недоступна");
+}
