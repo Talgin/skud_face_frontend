@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { genderSchema } from "@/entities/user/model/usersSchema";
 import { t } from "@/shared/i18n";
 
 const ACCEPTED_IMAGE_TYPES = [
@@ -17,14 +18,16 @@ const fileSchema = z
     t("Неверный формат файла (допустимы: JPEG, PNG, WEBP)"),
   );
 
+// Only name, surname, card number and photo are required: gender, birth date, department and
+// position depend on the organization (a school, a factory, an office...).
 export const userFormSchema = z.object({
   name: z.string({ required_error: t("Имя обязательно") }),
   surname: z.string({ required_error: t("Фамилия обязательна") }),
   cardId: z.string({ required_error: t("ID карты обязателен") }),
-  gender: z.union([z.literal("male"), z.literal("female")], {
-    errorMap: () => ({ message: t("Выберите пол") }),
-  }),
-  birthDate: z.date({ required_error: t("Дата рождения обязательна") }),
+  gender: genderSchema.nullish(),
+  birthDate: z.date().nullish(),
+  department: z.string().nullish(),
+  position: z.string().nullish(),
   photo: fileSchema,
 });
 
@@ -33,7 +36,9 @@ export const editUserFormSchema = z.object({
   surname: z.string().optional(),
   cardId: z.string().optional(),
   isActive: z.boolean().default(false),
-  gender: z.union([z.literal("male"), z.literal("female")]).optional(),
-  birthDate: z.date().optional(),
+  gender: genderSchema.nullish(),
+  birthDate: z.date().nullish(),
+  department: z.string().nullish(),
+  position: z.string().nullish(),
   photo: z.date().optional(),
 });

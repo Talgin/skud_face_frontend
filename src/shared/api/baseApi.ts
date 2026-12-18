@@ -6,7 +6,7 @@ import {
   POINTS_TAG,
   ROLE_TAG,
   SESSION_TAG,
-  STUDENT_TAG,
+  PERSON_TAG,
 } from "@/shared/api/tags";
 import { baseQueryWithReauth } from "./baseQueryWithReauth";
 
@@ -17,7 +17,7 @@ export const baseApi = createApi({
     POINTS_TAG,
     CAMERA_TAG,
     EMPLOYEE_TAG,
-    STUDENT_TAG,
+    PERSON_TAG,
     ROLE_TAG,
   ],
   reducerPath: "api",

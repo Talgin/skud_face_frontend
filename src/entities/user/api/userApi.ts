@@ -1,9 +1,9 @@
-import { baseApi, STUDENT_TAG } from "@/shared/api";
+import { baseApi, PERSON_TAG } from "@/shared/api";
 import { mapUser } from "../lib/mapUser";
 import type { User } from "../model/types";
 import type { UserDto, UserQueryParams } from "./types";
 
-const basePath = "/student";
+const basePath = "/person";
 // the backend defaults to 10 records per request
 const LIST_LIMIT = 1000;
 
@@ -12,12 +12,12 @@ export const userApi = baseApi.injectEndpoints({
     users: build.query<User[], void>({
       query: () => ({ url: basePath, params: { limit: LIST_LIMIT } }),
       transformResponse: (response: UserDto[]) => response.map(mapUser),
-      providesTags: [STUDENT_TAG],
+      providesTags: [PERSON_TAG],
     }),
     user: build.query<User, number>({
       query: (id) => ({ url: `${basePath}/${id}` }),
       transformResponse: (response: UserDto) => mapUser(response),
-      providesTags: [STUDENT_TAG],
+      providesTags: [PERSON_TAG],
     }),
     createUser: build.mutation<
       User,
@@ -29,7 +29,7 @@ export const userApi = baseApi.injectEndpoints({
         params: queryParams,
         body,
       }),
-      invalidatesTags: [STUDENT_TAG],
+      invalidatesTags: [PERSON_TAG],
     }),
     batchUsers: build.mutation<void, FormData>({
       query: (formData) => ({
@@ -37,6 +37,7 @@ export const userApi = baseApi.injectEndpoints({
         method: "POST",
         body: formData,
       }),
+      invalidatesTags: [PERSON_TAG],
     }),
     updateUser: build.mutation<
       User,
@@ -51,14 +52,14 @@ export const userApi = baseApi.injectEndpoints({
         params: queryParams,
         body,
       }),
-      invalidatesTags: [STUDENT_TAG],
+      invalidatesTags: [PERSON_TAG],
     }),
     deleteUser: build.mutation<void, number>({
       query: (id: number) => ({
         url: `${basePath}/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: [STUDENT_TAG],
+      invalidatesTags: [PERSON_TAG],
     }),
   }),
 });

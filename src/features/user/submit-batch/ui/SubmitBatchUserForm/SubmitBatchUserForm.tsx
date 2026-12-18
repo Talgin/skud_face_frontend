@@ -79,6 +79,14 @@ export function SubmitBatchUserForm(props: Props) {
             </FormItem>
           )}
         />
+        <div className="space-y-1 text-sm text-muted-foreground">
+          <p>
+            {t(
+              "Столбцы таблицы: name, surname, card_id — обязательные; gender (male / female / other), birth_date, department, position — по желанию.",
+            )}
+          </p>
+          <p>{t("Фото называются по номеру карты, например 1234.jpg.")}</p>
+        </div>
         <Button type="submit">{t("Создать")}</Button>
       </form>
     </Form>

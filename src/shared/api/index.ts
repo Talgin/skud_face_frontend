@@ -8,5 +8,5 @@ export {
   POINTS_TAG,
   ROLE_TAG,
   SESSION_TAG,
-  STUDENT_TAG,
+  PERSON_TAG,
 } from "./tags";

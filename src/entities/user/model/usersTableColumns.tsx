@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { format } from "date-fns";
 import { tablePermissions } from "@/entities/role";
 import { useDeleteUserMutation } from "@/entities/user";
+import { birthDateLabel, genderLabel } from "../lib/personCard";
 import { t } from "@/shared/i18n";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { TableRowActions } from "@/shared/ui/table-row-actions";
@@ -27,20 +27,24 @@ export const usersTableColumns: ColumnDef<User>[] = [
     header: () => <span>{t("Номер карты")}</span>,
   },
   {
+    accessorKey: "department",
+    header: () => <span>{t("Отдел")}</span>,
+    cell: ({ row }) => <p>{row.original.department || "—"}</p>,
+  },
+  {
+    accessorKey: "position",
+    header: () => <span>{t("Должность")}</span>,
+    cell: ({ row }) => <p>{row.original.position || "—"}</p>,
+  },
+  {
     accessorKey: "gender",
     header: () => <span>{t("Пол")}</span>,
-    cell: ({ row }) => {
-      return (
-        <p>{row.original.gender === "male" ? t("мужчина") : t("женщина")}</p>
-      );
-    },
+    cell: ({ row }) => <p>{genderLabel(row.original.gender) || "—"}</p>,
   },
   {
     accessorKey: "birthDate",
     header: () => <span>{t("Дата рождения")}</span>,
-    cell: ({ row }) => {
-      return <p>{format(row.original.birthDate, "dd.MM.yyyy")}</p>;
-    },
+    cell: ({ row }) => <p>{birthDateLabel(row.original.birthDate) || "—"}</p>,
   },
   {
     accessorKey: "isActive",
