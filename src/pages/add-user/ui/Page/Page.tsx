@@ -12,13 +12,18 @@ export function AddUserPage() {
 
     formData.append("photo", values.photo[0]);
 
+    // optional fields are left out when empty
     createUser({
       queryParams: {
         name: values.name,
         surname: values.surname,
         card_id: values.cardId,
-        gender: values.gender,
-        birth_date: format(values.birthDate, "yyyy-MM-dd"),
+        gender: values.gender ?? undefined,
+        birth_date: values.birthDate
+          ? format(values.birthDate, "yyyy-MM-dd")
+          : undefined,
+        department: values.department?.trim() || undefined,
+        position: values.position?.trim() || undefined,
       },
       body: formData,
     });

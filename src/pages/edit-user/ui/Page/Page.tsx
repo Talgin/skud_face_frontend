@@ -24,9 +24,13 @@ export function EditUserPage() {
             name: values.name,
             surname: values.surname,
             card_id: values.cardId,
-            gender: values.gender,
-            birth_date:
-              values.birthDate && format(values.birthDate, "yyyy-MM-dd"),
+            gender: values.gender ?? undefined,
+            birth_date: values.birthDate
+              ? format(values.birthDate, "yyyy-MM-dd")
+              : undefined,
+            // "" clears the field on the server
+            department: values.department?.trim() ?? "",
+            position: values.position?.trim() ?? "",
           },
           body: formData,
         },

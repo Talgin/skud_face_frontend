@@ -8,9 +8,11 @@ export function mapUser(dto: UserDto): User {
     surname: dto.surname,
     cardId: dto.card_id,
     isActive: dto.active,
-    gender: dto.gender,
+    gender: dto.gender ?? null,
+    birthDate: dto.birth_date ? new Date(dto.birth_date) : null,
+    department: dto.department ?? null,
+    position: dto.position ?? null,
     photoPath: dto.photo_path,
     facePhotoUrl: dto.face_photo_url ?? null,
-    birthDate: new Date(dto.birth_date),
   };
 }

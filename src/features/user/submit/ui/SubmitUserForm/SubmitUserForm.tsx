@@ -112,11 +112,40 @@ export function SubmitUserForm(props: Props) {
         />
         <FormField
           control={form.control}
+          name="department"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("Отдел:")}</FormLabel>
+              <FormControl>
+                <Input {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="position"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("Должность:")}</FormLabel>
+              <FormControl>
+                <Input {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="gender"
           render={({ field }) => (
             <FormItem>
               <FormLabel>{t("Выберите пол:")}</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select
+                onValueChange={field.onChange}
+                defaultValue={field.value ?? undefined}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder={t("Выберите пол:")} />
@@ -125,6 +154,7 @@ export function SubmitUserForm(props: Props) {
                 <SelectContent>
                   <SelectItem value="male">{t("Мужчина")}</SelectItem>
                   <SelectItem value="female">{t("Женщина")}</SelectItem>
+                  <SelectItem value="other">{t("Другой")}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -161,7 +191,7 @@ export function SubmitUserForm(props: Props) {
                 <PopoverContent className="w-auto p-0" align="start">
                   <Calendar
                     mode="single"
-                    selected={field.value}
+                    selected={field.value ?? undefined}
                     onSelect={field.onChange}
                     locale={dateLocale()}
                     disabled={(date) =>
@@ -226,6 +256,9 @@ export function SubmitUserForm(props: Props) {
             )}
           />
         ) : null}
+        <p className="text-sm text-muted-foreground">
+          {t("Обязательны имя, фамилия, номер карты и фото.")}
+        </p>
         <Button type="submit">{t("Создать")}</Button>
       </form>
     </Form>

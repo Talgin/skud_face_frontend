@@ -4,7 +4,7 @@ import { t } from "@/shared/i18n";
 import { Card, CardContent } from "@/shared/ui/card";
 import { TableRowActions } from "@/shared/ui/table-row-actions";
 import { useDeleteUserMutation } from "../api/userApi";
-import { personMeta } from "../lib/personCard";
+import { personMeta, personWork } from "../lib/personCard";
 import type { User } from "../model/types";
 
 const EDIT_ROUTE = "/faces/edit";
@@ -51,7 +51,14 @@ export function PersonCard({ user }: { user: User }) {
           />
         </div>
         <p className="text-sm text-muted-foreground">№ {user.cardId}</p>
-        <p className="text-sm text-muted-foreground">{personMeta(user)}</p>
+        {personWork(user) ? (
+          <p className="truncate text-sm" title={personWork(user)}>
+            {personWork(user)}
+          </p>
+        ) : null}
+        {personMeta(user) ? (
+          <p className="text-sm text-muted-foreground">{personMeta(user)}</p>
+        ) : null}
         <p className="flex items-center gap-1.5 text-sm">
           <span
             className={`h-2 w-2 rounded-full ${user.isActive ? "bg-green-600" : "bg-muted-foreground"}`}
