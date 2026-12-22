@@ -257,7 +257,7 @@ export function EncodingEditor({ cameraId }: { cameraId: number }) {
       )}
       <ServerError error={updateState.error} />
       {result && (
-        <Alert role="status">
+        <Alert aria-live="polite">
           <AlertDescription>
             {result.pipeline_restarted
               ? t("Настройки применены. Конвейер распознавания перезапускается.")
