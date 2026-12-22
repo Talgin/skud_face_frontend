@@ -4,11 +4,12 @@ import {
   parseDateToString,
   SubmitCameraForm,
 } from "@/features/camera/submit";
+import { DeviceSettings } from "@/features/camera/device";
 import { t } from "@/shared/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { ServerError } from "@/shared/ui/server-error";
 export function AddCameraPage() {
-  const [createCamera, { isSuccess, error }] = useCreateCameraMutation();
+  const [createCamera, { isSuccess, error, data: created }] = useCreateCameraMutation();
 
   function onSubmit(values: AddCameraValues) {
     createCamera({
@@ -30,6 +31,15 @@ export function AddCameraPage() {
         <CardContent>
           <SubmitCameraForm onSubmit={onSubmit} isSuccess={isSuccess} />
           <ServerError error={error} />
+          {created && (
+            <div className="mt-8">
+              <DeviceSettings
+                cameraId={created.id}
+                streamUrl={created.url}
+                defaultOpen
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
