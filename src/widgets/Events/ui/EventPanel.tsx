@@ -44,7 +44,11 @@ export function EventPanel({
   useEffect(() => setVideo(false), [event.id]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) =>
-      e.key === "Escape" && !e.defaultPrevented && onClose();
+      e.key === "Escape" &&
+      !e.defaultPrevented &&
+      // there Escape clears the search text
+      !(e.target as HTMLElement).closest?.("input") &&
+      onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);

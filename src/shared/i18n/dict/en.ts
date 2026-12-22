@@ -619,4 +619,19 @@ export const en: Record<string, string> = {
   "Сходство {n}%": "{n}% match",
   "Нет в базе": "Not in database",
   "Все появления": "All appearances",
+  "Поиск событий": "Search events",
+  "Имя, номер машины или описание: «мужчина в белой рубашке»":
+    "Name, plate or description: “man in a white shirt”",
+  "Ищем людей, похожих на описание.":
+    "Looking for people who match the description.",
+  "Ищем по имени и номеру машины.": "Searching names and plate numbers.",
+  "Искать как имя или номер": "Search as a name or plate",
+  "Искать как описание": "Search as a description",
+  "Похожих: {n}. Сначала самые похожие.": "{n} similar. Best matches first.",
+  "Уверенных совпадений нет, ниже ближайшие. Описание лучше понимается на русском и английском.":
+    "No confident matches; the closest are below. Descriptions work best in Russian and English.",
+  "Учтено время или место: {s}.": "Time or place taken into account: {s}.",
+  "Менее похожие": "Less similar",
+  "Ищем похожих… Первый поиск может занять до минуты.":
+    "Searching… The first search can take up to a minute.",
 };

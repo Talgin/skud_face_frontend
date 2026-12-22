@@ -4,6 +4,7 @@ import type {
   JournalEvent,
   JournalFilters,
   JournalPage,
+  LookSearchResult,
   QuickCounts,
   ReviewStatus,
   SubjectPage,
@@ -72,6 +73,17 @@ export const journalApi = {
     request<JournalEvent>(token, `/events/${encodeURIComponent(id)}`),
   counts: (token: string | undefined, filters: JournalFilters) =>
     request<QuickCounts>(token, `/events/counts?${filtersToParams(filters)}`),
+  // slow: seconds, and up to a minute for the first search after a quiet period
+  search: (
+    token: string | undefined,
+    text: string,
+    filters: JournalFilters,
+    signal?: AbortSignal,
+  ) => {
+    const p = filtersToParams({ ...filters, q: "" });
+    p.set("text", text);
+    return request<LookSearchResult>(token, `/search?${p}`, { signal });
+  },
   // status null takes the decision back; the reviewer is read from the token
   review: (
     token: string | undefined,

@@ -63,6 +63,14 @@ export type JournalPage = {
   by_type?: Record<string, number>;
 };
 
+// An event found by a description; `weak` = the search itself does not trust the match.
+export type LookHit = { event: JournalEvent; weak: boolean };
+
+export type LookSearchResult = {
+  items: LookHit[];
+  understood: string[]; // words taken as a time or place, not as a look
+};
+
 export type JournalFilters = {
   types: string[];
   cameraIds: number[];

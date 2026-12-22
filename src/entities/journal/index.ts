@@ -23,6 +23,7 @@ export {
   type JournalFilters,
   type JournalPage,
   type JournalReview,
+  type LookHit,
   type JournalSubject,
   type QuickCounts,
   type ReviewStatus,

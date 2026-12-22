@@ -1,6 +1,6 @@
 import { Camera, CalendarDays, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useCamerasQuery } from "@/entities/camera";
+import { useCameraNamesQuery } from "@/entities/camera";
 import {
   EMPTY_FILTERS,
   type JournalEvent,
@@ -30,7 +30,9 @@ import {
   type QuickFilter,
   toggleQuick,
 } from "../lib/events";
+import { type SearchKind, searchKind } from "../lib/searchKind";
 import { useEventFeed } from "../lib/useEventFeed";
+import { useLookSearch } from "../lib/useLookSearch";
 import { useSubjects } from "../lib/useSubjects";
 import { EventPanel } from "./EventPanel";
 import { EventTile } from "./EventTile";
@@ -108,14 +110,10 @@ export function Events({
   const canReview = canAny("monitoring-approve");
   const desk = reviewing && canReview;
 
-  // camera names come from SKUD, which lists cameras to admins only; others see «Камера N»
-  const { data: cameras } = useCamerasQuery(undefined, {
-    skip: !canAny("camera.view"),
-  });
+  const { data: cameras } = useCameraNamesQuery();
   const cameraName = useCallback(
     (id: number) =>
-      cameras?.find((c) => c.id === id)?.serialNumber ||
-      t("Камера {id}", { id }),
+      cameras?.find((c) => c.id === id)?.name || t("Камера {id}", { id }),
     [cameras],
   );
 
@@ -131,19 +129,41 @@ export function Events({
   const [busy, setBusy] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const unique = mode === "unique";
+  // set when the reader corrects how their text was understood; forgotten with the text
+  const [chosenKind, setChosenKind] = useState<SearchKind | null>(null);
 
   // typing and dragging the slider wait 400 ms; every other filter applies at once
   useEffect(() => {
     const slow =
       filters.q !== query.q || filters.minSimilarity !== query.minSimilarity;
-    const timer = setTimeout(() => setQuery(filters), slow ? 400 : 0);
+    // a description search is slow: wait for the end of the phrase, not of the word
+    const delay = searchKind(filters.q) === "look" ? 900 : 400;
+    const timer = setTimeout(() => setQuery(filters), slow ? delay : 0);
     return () => clearTimeout(timer);
   }, [filters, query.q, query.minSimilarity]);
 
-  const feed = useEventFeed(token, query, { live, enabled: !desk && !unique });
-  const people = useSubjects(token, query, sort, !desk && unique);
-  const { loading, error, hasMore, loadMore } = unique ? people : feed;
-  const shown = unique ? people.items.length : feed.items.length;
+  const text = query.q.trim();
+  const kind = chosenKind ?? searchKind(text);
+  const byLook = text.length > 1 && kind === "look";
+  const look = useLookSearch(token, !desk && byLook ? text : "", query);
+  const strong = look.hits.filter((h) => !h.weak);
+  const weak = look.hits.filter((h) => h.weak);
+
+  const feed = useEventFeed(token, query, {
+    live,
+    enabled: !desk && !unique && !byLook,
+  });
+  const people = useSubjects(token, query, sort, !desk && unique && !byLook);
+  const { loading, error, hasMore, loadMore } = byLook
+    ? { ...look, hasMore: false, loadMore: () => {} }
+    : unique
+      ? people
+      : feed;
+  const shown = byLook
+    ? look.hits.length
+    : unique
+      ? people.items.length
+      : feed.items.length;
 
   const loadCounts = useCallback(() => {
     journalApi
@@ -162,14 +182,14 @@ export function Events({
   const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = sentinel.current;
-    if (!el || desk) return;
+    if (!el || desk || byLook) return;
     const io = new IntersectionObserver(
       (entries) => entries[0]?.isIntersecting && loadMore(),
       { rootMargin: "400px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [loadMore, desk]);
+  }, [loadMore, desk, byLook]);
 
   function open(e: JournalEvent) {
     setReviewError(null);
@@ -187,6 +207,7 @@ export function Events({
       .then((updated) => {
         // the event stays where it is, with its new status, so the grid does not jump
         feed.setItems((prev) => prev.map((e) => (e.id === id ? updated : e)));
+        look.replace(updated);
         setSelected((s) => (s?.id === id ? updated : s));
         loadCounts();
       })
@@ -211,6 +232,7 @@ export function Events({
     setFilters(EMPTY_FILTERS);
     setPeriod("all");
     setSubjectLabel("");
+    setChosenKind(null);
   }
 
   const quick = activeQuick(filters);
@@ -225,6 +247,18 @@ export function Events({
   const allCount = Object.values(unique ? people.byType : feed.byType).reduce(
     (a, b) => a + b,
     0,
+  );
+
+  const tile = ({ event }: { event: JournalEvent }) => (
+    <EventTile
+      key={event.id}
+      event={event}
+      cameraName={cameraName(event.camera_id)}
+      token={token}
+      selected={selected?.id === event.id}
+      fresh={feed.fresh.has(event.id)}
+      onOpen={() => open(event)}
+    />
   );
 
   if (desk) {
@@ -243,20 +277,22 @@ export function Events({
       <div className="min-w-0 flex-1 space-y-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-semibold">{t("События")}</h1>
-          <Segment
-            label={t("Вид")}
-            value={mode}
-            options={[
-              { value: "events", label: t("Все события") },
-              { value: "unique", label: t("По людям и машинам") },
-            ]}
-            onChange={(m) => {
-              setMode(m);
-              setSelected(null);
-              if (m === "unique") setFilters((f) => ({ ...f, subject: "" }));
-            }}
-          />
-          {!unique && (
+          {!byLook && (
+            <Segment
+              label={t("Вид")}
+              value={mode}
+              options={[
+                { value: "events", label: t("Все события") },
+                { value: "unique", label: t("По людям и машинам") },
+              ]}
+              onChange={(m) => {
+                setMode(m);
+                setSelected(null);
+                if (m === "unique") setFilters((f) => ({ ...f, subject: "" }));
+              }}
+            />
+          )}
+          {!unique && !byLook && (
             <Button
               type="button"
               variant="outline"
@@ -273,7 +309,7 @@ export function Events({
               {t("В реальном времени")}
             </Button>
           )}
-          {unique && (
+          {unique && !byLook && (
             <select
               aria-label={t("Сортировка")}
               value={sort}
@@ -290,29 +326,54 @@ export function Events({
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            aria-label={t("Имя или номер машины")}
-            placeholder={t("Имя или номер машины")}
+            aria-label={t("Поиск событий")}
+            placeholder={t(
+              "Имя, номер машины или описание: «мужчина в белой рубашке»",
+            )}
             value={filters.q}
-            onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
+            onChange={(e) => {
+              const q = e.target.value;
+              if (!q.trim()) setChosenKind(null);
+              setFilters((f) => ({ ...f, q }));
+            }}
             className="h-11 bg-card pl-10 text-base"
           />
         </div>
 
+        {text.length > 1 && (
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {byLook
+              ? t("Ищем людей, похожих на описание.")
+              : t("Ищем по имени и номеру машины.")}
+            <button
+              type="button"
+              className="font-medium text-primary hover:underline"
+              onClick={() => setChosenKind(byLook ? "name" : "look")}
+            >
+              {byLook
+                ? t("Искать как имя или номер")
+                : t("Искать как описание")}
+            </button>
+          </p>
+        )}
+
         <div className="flex flex-wrap items-center gap-2">
-          <Segment
-            label={t("Тип аналитики")}
-            value={filters.types[0] ?? ""}
-            options={TYPES.map(({ type, label }) => ({
-              value: type,
-              label,
-              count: type
-                ? ((unique ? people.byType : feed.byType)[type] ?? 0)
-                : allCount,
-            }))}
-            onChange={(type) =>
-              setFilters((f) => ({ ...f, types: type ? [type] : [] }))
-            }
-          />
+          {!byLook && (
+            <Segment
+              label={t("Тип аналитики")}
+              value={filters.types[0] ?? ""}
+              options={TYPES.map(({ type, label }) => ({
+                value: type,
+                label,
+                count: type
+                  ? ((unique ? people.byType : feed.byType)[type] ?? 0)
+                  : allCount,
+              }))}
+              onChange={(type) =>
+                setFilters((f) => ({ ...f, types: type ? [type] : [] }))
+              }
+            />
+          )}
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -430,27 +491,30 @@ export function Events({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {quickFilters.map(({ key, label }) => (
-            <Button
-              key={key}
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-pressed={quick === key}
-              className={cn(
-                "bg-card",
-                quick === key && "border-primary bg-accent text-primary",
-              )}
-              onClick={() => setFilters((f) => toggleQuick(f, key))}
-            >
-              {label}
-              {counts && (
-                <span className="ml-1.5 font-semibold tabular-nums">
-                  {countLabel(counts[key], counts.cap)}
-                </span>
-              )}
-            </Button>
-          ))}
+          {quickFilters.map(({ key, label }) =>
+            // descriptions are compared with faces only, and those have no violations
+            byLook && key === "violations" ? null : (
+              <Button
+                key={key}
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-pressed={quick === key}
+                className={cn(
+                  "bg-card",
+                  quick === key && "border-primary bg-accent text-primary",
+                )}
+                onClick={() => setFilters((f) => toggleQuick(f, key))}
+              >
+                {label}
+                {counts && !byLook && (
+                  <span className="ml-1.5 font-semibold tabular-nums">
+                    {countLabel(counts[key], counts.cap)}
+                  </span>
+                )}
+              </Button>
+            ),
+          )}
           {canReview && (
             <Button
               type="button"
@@ -496,33 +560,59 @@ export function Events({
           </div>
         )}
 
+        {byLook && shown > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {strong.length > 0
+              ? t("Похожих: {n}. Сначала самые похожие.", { n: strong.length })
+              : t(
+                  "Уверенных совпадений нет, ниже ближайшие. Описание лучше понимается на русском и английском.",
+                )}
+            {look.understood.length > 0 && (
+              <>
+                {" "}
+                {t("Учтено время или место: {s}.", {
+                  s: look.understood.join(", "),
+                })}
+              </>
+            )}
+          </p>
+        )}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(190px,45%),1fr))] gap-3.5">
-          {unique
-            ? people.items.map((s: JournalSubject) => (
-                <SubjectCard
-                  key={`${s.type}:${s.subject}`}
-                  subject={s}
-                  cameraName={cameraName}
-                  token={token}
-                  onOpen={() => showSubject(s.subject, subjectTitle(s))}
-                />
-              ))
-            : feed.items.map((e) => (
-                <EventTile
-                  key={e.id}
-                  event={e}
-                  cameraName={cameraName(e.camera_id)}
-                  token={token}
-                  selected={selected?.id === e.id}
-                  fresh={feed.fresh.has(e.id)}
-                  onOpen={() => open(e)}
-                />
-              ))}
+          {byLook
+            ? strong.map(tile)
+            : unique
+              ? people.items.map((s: JournalSubject) => (
+                  <SubjectCard
+                    key={`${s.type}:${s.subject}`}
+                    subject={s}
+                    cameraName={cameraName}
+                    token={token}
+                    onOpen={() => showSubject(s.subject, subjectTitle(s))}
+                  />
+                ))
+              : feed.items.map((event) => tile({ event }))}
         </div>
+        {byLook && weak.length > 0 && (
+          <>
+            {strong.length > 0 && (
+              <h2 className="border-t pt-4 text-base font-semibold">
+                {t("Менее похожие")}
+              </h2>
+            )}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(190px,45%),1fr))] gap-3.5">
+              {weak.map(tile)}
+            </div>
+          </>
+        )}
         <div ref={sentinel} className="h-6" />
         {loading && (
-          <p className="text-center text-sm text-muted-foreground">
-            {t("Загрузка…")}
+          <p
+            aria-live="polite"
+            className="text-center text-sm text-muted-foreground"
+          >
+            {byLook
+              ? t("Ищем похожих… Первый поиск может занять до минуты.")
+              : t("Загрузка…")}
           </p>
         )}
         {!loading && hasMore && (
