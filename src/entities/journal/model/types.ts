@@ -15,6 +15,24 @@ export type JournalEvent = {
   has_frame: boolean;
   data: Record<string, unknown>;
   subject?: string | null; // who/what it is about: face id or plate (none for PPE)
+  needs_review?: boolean; // a violation or a weak match nobody has decided on yet
+  review?: JournalReview | null;
+};
+
+export type ReviewStatus = "confirmed" | "rejected";
+
+export type JournalReview = {
+  status: ReviewStatus;
+  by: string | null;
+  at: string | null;
+};
+
+// How many events each quick filter would show; counting stops at `cap`.
+export type QuickCounts = {
+  needs_review: number;
+  violations: number;
+  unknown: number;
+  cap: number;
 };
 
 // One person (by face id) or car (by plate) and how often it was seen: GET /api/journal/subjects.
@@ -54,6 +72,8 @@ export type JournalFilters = {
   tags: string[]; // key:value, all must match (e.g. "helmet:no", "color:red")
   q: string; // text in the title: name, plate number
   subject: string; // only this person's / car's events ("" = all)
+  review?: "needs" | ReviewStatus;
+  minSimilarity?: number; // 0..1, faces only
 };
 
 export const EMPTY_FILTERS: JournalFilters = {

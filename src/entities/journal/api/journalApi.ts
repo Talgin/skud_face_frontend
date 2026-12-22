@@ -4,6 +4,8 @@ import type {
   JournalEvent,
   JournalFilters,
   JournalPage,
+  QuickCounts,
+  ReviewStatus,
   SubjectPage,
   SubjectSort,
 } from "../model/types";
@@ -18,10 +20,14 @@ export class JournalApiError extends Error {
   }
 }
 
-async function request<T>(token: string | undefined, path: string): Promise<T> {
-  const headers = new Headers();
+async function request<T>(
+  token: string | undefined,
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  const r = await fetch(`${JOURNAL_BASE}${path}`, { headers });
+  const r = await fetch(`${JOURNAL_BASE}${path}`, { ...init, headers });
   if (!r.ok) {
     let detail = r.statusText;
     try {
@@ -64,6 +70,19 @@ export const journalApi = {
   },
   get: (token: string | undefined, id: string) =>
     request<JournalEvent>(token, `/events/${encodeURIComponent(id)}`),
+  counts: (token: string | undefined, filters: JournalFilters) =>
+    request<QuickCounts>(token, `/events/counts?${filtersToParams(filters)}`),
+  // status null takes the decision back; the reviewer is read from the token
+  review: (
+    token: string | undefined,
+    id: string,
+    status: ReviewStatus | null,
+  ) =>
+    request<JournalEvent>(token, `/events/${encodeURIComponent(id)}/review`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }),
 };
 
 // <img> and EventSource cannot send headers: the token goes in the query string

@@ -185,3 +185,20 @@ export function subjectTitle(
   }
   return s.title || s.subject;
 }
+
+// The event's title in the interface language (trt-journal stores a Russian one).
+export function eventTitle(e: JournalEvent): string {
+  if (e.type === "face") {
+    return e.data.is_known ? e.title : t("Неизвестный человек");
+  }
+  if (e.type === "ppe") {
+    const missing = Array.isArray(e.data.missing) ? e.data.missing : [];
+    const helmet = missing.includes("helmet");
+    const vest = missing.includes("vest");
+    if (helmet && vest) return t("Без каски и жилета");
+    if (helmet) return t("Без каски");
+    if (vest) return t("Без жилета");
+    return e.violation ? e.title : t("СИЗ в порядке");
+  }
+  return e.title;
+}

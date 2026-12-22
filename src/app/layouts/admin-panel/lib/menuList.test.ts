@@ -16,6 +16,7 @@ describe("sidebar per role", () => {
   it("super admin manages everything", () => {
     const menu = hrefs(Roles.SUPER_ADMIN);
     for (const href of [
+      "/events",
       "/monitoring/journal",
       "/monitoring",
       "/monitoring/history",
@@ -53,6 +54,7 @@ describe("sidebar per role", () => {
     const menu = hrefs(Roles.OPERATOR);
     expect(menu).toEqual(
       expect.arrayContaining([
+        "/events",
         "/monitoring/journal",
         "/monitoring",
         "/monitoring/history",
