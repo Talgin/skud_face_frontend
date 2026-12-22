@@ -535,4 +535,76 @@ export const en: Record<string, string> = {
     "Sheet columns: name, surname, card_id are required; gender (male / female / other), birth_date, department, position are optional.",
   "Фото называются по номеру карты, например 1234.jpg.":
     "Name each photo after the card number, e.g. 1234.jpg.",
+  "Адрес камеры (IP):":
+    "Camera address (IP):",
+  "HTTP порт:":
+    "HTTP port:",
+  "Логин камеры:":
+    "Camera username:",
+  "Пароль камеры:":
+    "Camera password:",
+  "Сохранён — оставьте пустым":
+    "Saved — leave empty to keep",
+  "Поддерживаются камеры Dahua. Пароль хранится в зашифрованном виде и не показывается.":
+    "Dahua cameras are supported. The password is stored encrypted and never shown.",
+  "Сохраняем...":
+    "Saving...",
+  "Сохранить подключение":
+    "Save connection",
+  "Удалить подключение":
+    "Remove connection",
+  "Читаем настройки с камеры...":
+    "Reading settings from the camera...",
+  "Повторить":
+    "Retry",
+  "Основной поток":
+    "Main stream",
+  "Дополнительный поток":
+    "Sub stream",
+  "Камера не сообщила настройки этого потока.":
+    "The camera did not report settings for this stream.",
+  "Кодек:":
+    "Codec:",
+  "Профиль:":
+    "Profile:",
+  "Разрешение:":
+    "Resolution:",
+  "Кадров в секунду:":
+    "Frames per second:",
+  "Битрейт, кбит/с:":
+    "Bitrate, kbps:",
+  "Режим битрейта:":
+    "Bitrate mode:",
+  "Постоянный (CBR)":
+    "Constant (CBR)",
+  "Переменный (VBR)":
+    "Variable (VBR)",
+  "Интервал опорных кадров (GOP):":
+    "Keyframe interval (GOP):",
+  "Распознавание работает по основному потоку. При смене кодека его конвейер перезапустится (около минуты без событий).":
+    "Recognition runs on the main stream. Changing the codec restarts its pipeline (about a minute without events).",
+  "Применяем...":
+    "Applying...",
+  "Применить к камере":
+    "Apply to camera",
+  "Настройки применены. Конвейер распознавания перезапускается.":
+    "Settings applied. The recognition pipeline is restarting.",
+  "Настройки применены.":
+    "Settings applied.",
+  "Подключаемся к камере...":
+    "Connecting to the camera...",
+  "Модель:":
+    "Model:",
+  "Прошивка:":
+    "Firmware:",
+  "Настройки устройства":
+    "Device settings",
+  "Подключение к камере":
+    "Camera connection",
+  "Устройство":
+    "Device",
+  "Видеокодирование":
+    "Video encoding",
+  "Сохраните подключение, чтобы читать и менять настройки видео камеры.":
+    "Save the connection to read and change the camera's video settings.",
 };

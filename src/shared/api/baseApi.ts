@@ -1,5 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import {
+  CAMERA_DEVICE_TAG,
   CAMERA_TAG,
   EMPLOYEE_TAG,
   ORGANIZATION_TAG,
@@ -16,6 +17,7 @@ export const baseApi = createApi({
     ORGANIZATION_TAG,
     POINTS_TAG,
     CAMERA_TAG,
+    CAMERA_DEVICE_TAG,
     EMPLOYEE_TAG,
     PERSON_TAG,
     ROLE_TAG,

@@ -10,6 +10,7 @@ import {
   SubmitCameraForm,
   type UpdateCameraValues,
 } from "@/features/camera/submit";
+import { DeviceSettings } from "@/features/camera/device";
 import { t } from "@/shared/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { ServerError } from "@/shared/ui/server-error";
@@ -57,6 +58,11 @@ export function EditCameraPage() {
             />
           )}
           <ServerError error={error} />
+          {isCameraSuccess && (
+            <div className="mt-8">
+              <DeviceSettings cameraId={camera.id} streamUrl={camera.url} />
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
