@@ -516,9 +516,23 @@ export const en: Record<string, string> = {
   "Описание записи по минутам": "Minute-by-minute description of the recording",
   "Для этой минуты описания нет": "No description for this minute",
   "Сводка за день": "Day summary",
-  "Обновить": "Refresh",
+  Обновить: "Refresh",
   "Составить сводку": "Summarise",
-  "Модель читает описания записи, это может занять пару минут…": "The model is reading the recording's descriptions; this can take a couple of minutes…",
-  "По {n} минутным описаниям записи": "From {n} minute-by-minute descriptions of the recording",
+  "Модель читает описания записи, это может занять пару минут…":
+    "The model is reading the recording's descriptions; this can take a couple of minutes…",
+  "По {n} минутным описаниям записи":
+    "From {n} minute-by-minute descriptions of the recording",
   "Что происходило на камере": "What happened on the camera",
+  Отдел: "Department",
+  "Отдел:": "Department:",
+  Должность: "Position",
+  "Должность:": "Position:",
+  другой: "other",
+  Другой: "Other",
+  "Обязательны имя, фамилия, номер карты и фото.":
+    "Name, surname, card number and photo are required.",
+  "Столбцы таблицы: name, surname, card_id — обязательные; gender (male / female / other), birth_date, department, position — по желанию.":
+    "Sheet columns: name, surname, card_id are required; gender (male / female / other), birth_date, department, position are optional.",
+  "Фото называются по номеру карты, например 1234.jpg.":
+    "Name each photo after the card number, e.g. 1234.jpg.",
 };
