@@ -2,6 +2,7 @@ import {
   Building,
   Camera,
   LayoutGrid,
+  ListChecks,
   type LucideIcon,
   MapPin,
   MessageSquare,
@@ -55,6 +56,13 @@ export function getMenuList(roles: Roles[] | Roles): Group[] {
     {
       groupLabel: "",
       menus: [
+        {
+          href: "/events",
+          label: t("События"),
+          icon: ListChecks,
+          required: { anyOf: ["monitoring.view"] },
+          submenus: [],
+        },
         {
           href: "/",
           label: t("Мониторинг"),

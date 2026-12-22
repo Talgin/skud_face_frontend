@@ -9,6 +9,7 @@ export {
   COLOR_HEX,
   COLOR_RU,
   colorName,
+  eventTitle,
   type Field,
   lookOf,
   subjectTitle,
@@ -21,7 +22,10 @@ export {
   type JournalEventType,
   type JournalFilters,
   type JournalPage,
+  type JournalReview,
   type JournalSubject,
+  type QuickCounts,
+  type ReviewStatus,
   type SubjectPage,
   type SubjectSort,
 } from "./model/types";

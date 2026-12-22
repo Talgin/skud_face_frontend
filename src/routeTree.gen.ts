@@ -19,6 +19,7 @@ import { Route as AuthPointIndexRouteImport } from './app/routes/_auth/point/ind
 import { Route as AuthOrganizationIndexRouteImport } from './app/routes/_auth/organization/index'
 import { Route as AuthMonitoringIndexRouteImport } from './app/routes/_auth/monitoring/index'
 import { Route as AuthFacesIndexRouteImport } from './app/routes/_auth/faces/index'
+import { Route as AuthEventsIndexRouteImport } from './app/routes/_auth/events/index'
 import { Route as AuthDashboardIndexRouteImport } from './app/routes/_auth/dashboard/index'
 import { Route as AuthChatIndexRouteImport } from './app/routes/_auth/chat/index'
 import { Route as AuthCameraIndexRouteImport } from './app/routes/_auth/camera/index'
@@ -90,6 +91,11 @@ const AuthMonitoringIndexRoute = AuthMonitoringIndexRouteImport.update({
 const AuthFacesIndexRoute = AuthFacesIndexRouteImport.update({
   id: '/faces/',
   path: '/faces/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthEventsIndexRoute = AuthEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthDashboardIndexRoute = AuthDashboardIndexRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/camera': typeof AuthCameraIndexRoute
   '/chat': typeof AuthChatIndexRoute
   '/dashboard': typeof AuthDashboardIndexRoute
+  '/events': typeof AuthEventsIndexRoute
   '/faces': typeof AuthFacesIndexRoute
   '/monitoring': typeof AuthMonitoringIndexRoute
   '/organization': typeof AuthOrganizationIndexRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/camera': typeof AuthCameraIndexRoute
   '/chat': typeof AuthChatIndexRoute
   '/dashboard': typeof AuthDashboardIndexRoute
+  '/events': typeof AuthEventsIndexRoute
   '/faces': typeof AuthFacesIndexRoute
   '/monitoring': typeof AuthMonitoringIndexRoute
   '/organization': typeof AuthOrganizationIndexRoute
@@ -299,6 +307,7 @@ export interface FileRoutesById {
   '/_auth/camera/': typeof AuthCameraIndexRoute
   '/_auth/chat/': typeof AuthChatIndexRoute
   '/_auth/dashboard/': typeof AuthDashboardIndexRoute
+  '/_auth/events/': typeof AuthEventsIndexRoute
   '/_auth/faces/': typeof AuthFacesIndexRoute
   '/_auth/monitoring/': typeof AuthMonitoringIndexRoute
   '/_auth/organization/': typeof AuthOrganizationIndexRoute
@@ -332,6 +341,7 @@ export interface FileRouteTypes {
     | '/camera'
     | '/chat'
     | '/dashboard'
+    | '/events'
     | '/faces'
     | '/monitoring'
     | '/organization'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
     | '/camera'
     | '/chat'
     | '/dashboard'
+    | '/events'
     | '/faces'
     | '/monitoring'
     | '/organization'
@@ -395,6 +406,7 @@ export interface FileRouteTypes {
     | '/_auth/camera/'
     | '/_auth/chat/'
     | '/_auth/dashboard/'
+    | '/_auth/events/'
     | '/_auth/faces/'
     | '/_auth/monitoring/'
     | '/_auth/organization/'
@@ -470,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/faces'
       fullPath: '/faces'
       preLoaderRoute: typeof AuthFacesIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/events/': {
+      id: '/_auth/events/'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof AuthEventsIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/dashboard/': {
@@ -646,6 +665,7 @@ interface AuthRouteChildren {
   AuthCameraIndexRoute: typeof AuthCameraIndexRoute
   AuthChatIndexRoute: typeof AuthChatIndexRoute
   AuthDashboardIndexRoute: typeof AuthDashboardIndexRoute
+  AuthEventsIndexRoute: typeof AuthEventsIndexRoute
   AuthFacesIndexRoute: typeof AuthFacesIndexRoute
   AuthMonitoringIndexRoute: typeof AuthMonitoringIndexRoute
   AuthOrganizationIndexRoute: typeof AuthOrganizationIndexRoute
@@ -676,6 +696,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthCameraIndexRoute: AuthCameraIndexRoute,
   AuthChatIndexRoute: AuthChatIndexRoute,
   AuthDashboardIndexRoute: AuthDashboardIndexRoute,
+  AuthEventsIndexRoute: AuthEventsIndexRoute,
   AuthFacesIndexRoute: AuthFacesIndexRoute,
   AuthMonitoringIndexRoute: AuthMonitoringIndexRoute,
   AuthOrganizationIndexRoute: AuthOrganizationIndexRoute,

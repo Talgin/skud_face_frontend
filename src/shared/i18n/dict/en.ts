@@ -535,76 +535,88 @@ export const en: Record<string, string> = {
     "Sheet columns: name, surname, card_id are required; gender (male / female / other), birth_date, department, position are optional.",
   "Фото называются по номеру карты, например 1234.jpg.":
     "Name each photo after the card number, e.g. 1234.jpg.",
-  "Адрес камеры (IP):":
-    "Camera address (IP):",
-  "HTTP порт:":
-    "HTTP port:",
-  "Логин камеры:":
-    "Camera username:",
-  "Пароль камеры:":
-    "Camera password:",
-  "Сохранён — оставьте пустым":
-    "Saved — leave empty to keep",
+  "Адрес камеры (IP):": "Camera address (IP):",
+  "HTTP порт:": "HTTP port:",
+  "Логин камеры:": "Camera username:",
+  "Пароль камеры:": "Camera password:",
+  "Сохранён — оставьте пустым": "Saved — leave empty to keep",
   "Поддерживаются камеры Dahua. Пароль хранится в зашифрованном виде и не показывается.":
     "Dahua cameras are supported. The password is stored encrypted and never shown.",
-  "Сохраняем...":
-    "Saving...",
-  "Сохранить подключение":
-    "Save connection",
-  "Удалить подключение":
-    "Remove connection",
-  "Читаем настройки с камеры...":
-    "Reading settings from the camera...",
-  "Повторить":
-    "Retry",
-  "Основной поток":
-    "Main stream",
-  "Дополнительный поток":
-    "Sub stream",
+  "Сохраняем...": "Saving...",
+  "Сохранить подключение": "Save connection",
+  "Удалить подключение": "Remove connection",
+  "Читаем настройки с камеры...": "Reading settings from the camera...",
+  Повторить: "Retry",
+  "Основной поток": "Main stream",
+  "Дополнительный поток": "Sub stream",
   "Камера не сообщила настройки этого потока.":
     "The camera did not report settings for this stream.",
-  "Кодек:":
-    "Codec:",
-  "Профиль:":
-    "Profile:",
-  "Разрешение:":
-    "Resolution:",
-  "Кадров в секунду:":
-    "Frames per second:",
-  "Битрейт, кбит/с:":
-    "Bitrate, kbps:",
-  "Режим битрейта:":
-    "Bitrate mode:",
-  "Постоянный (CBR)":
-    "Constant (CBR)",
-  "Переменный (VBR)":
-    "Variable (VBR)",
-  "Интервал опорных кадров (GOP):":
-    "Keyframe interval (GOP):",
+  "Кодек:": "Codec:",
+  "Профиль:": "Profile:",
+  "Разрешение:": "Resolution:",
+  "Кадров в секунду:": "Frames per second:",
+  "Битрейт, кбит/с:": "Bitrate, kbps:",
+  "Режим битрейта:": "Bitrate mode:",
+  "Постоянный (CBR)": "Constant (CBR)",
+  "Переменный (VBR)": "Variable (VBR)",
+  "Интервал опорных кадров (GOP):": "Keyframe interval (GOP):",
   "Распознавание работает по основному потоку. При смене кодека его конвейер перезапустится (около минуты без событий).":
     "Recognition runs on the main stream. Changing the codec restarts its pipeline (about a minute without events).",
-  "Применяем...":
-    "Applying...",
-  "Применить к камере":
-    "Apply to camera",
+  "Применяем...": "Applying...",
+  "Применить к камере": "Apply to camera",
   "Настройки применены. Конвейер распознавания перезапускается.":
     "Settings applied. The recognition pipeline is restarting.",
-  "Настройки применены.":
-    "Settings applied.",
-  "Подключаемся к камере...":
-    "Connecting to the camera...",
-  "Модель:":
-    "Model:",
-  "Прошивка:":
-    "Firmware:",
-  "Настройки устройства":
-    "Device settings",
-  "Подключение к камере":
-    "Camera connection",
-  "Устройство":
-    "Device",
-  "Видеокодирование":
-    "Video encoding",
+  "Настройки применены.": "Settings applied.",
+  "Подключаемся к камере...": "Connecting to the camera...",
+  "Модель:": "Model:",
+  "Прошивка:": "Firmware:",
+  "Настройки устройства": "Device settings",
+  "Подключение к камере": "Camera connection",
+  Устройство: "Device",
+  Видеокодирование: "Video encoding",
   "Сохраните подключение, чтобы читать и менять настройки видео камеры.":
     "Save the connection to read and change the camera's video settings.",
+  События: "Events",
+  "Неизвестный человек": "Unknown person",
+  "Без каски и жилета": "No helmet or vest",
+  "Без каски": "No helmet",
+  "Без жилета": "No vest",
+  "СИЗ в порядке": "Safety gear OK",
+  "Это {name}?": "Is this {name}?",
+  "Да, это он(а)": "Yes, it is",
+  "Нет, другой человек": "No, someone else",
+  "Да, нарушение": "Yes, a violation",
+  "Нет, ошибка системы": "No, system error",
+  Верно: "Correct",
+  "Ошибка системы": "System error",
+  "Отменить решение": "Undo decision",
+  Номера: "Plates",
+  "За 7 дней": "Last 7 days",
+  "Свой период": "Custom period",
+  "Решение не сохранено: {error}": "Decision not saved: {error}",
+  "На проверку": "Needs review",
+  Нарушения: "Violations",
+  Неизвестные: "Unknown people",
+  Вид: "View",
+  "По людям и машинам": "By person or car",
+  "Имя или номер машины": "Name or plate number",
+  "Начать проверку": "Start review",
+  "По этим фильтрам ничего нет": "Nothing matches these filters",
+  "Показать кадр": "Show picture",
+  "Снимок с камеры": "From the camera",
+  "В базе лиц": "In the face database",
+  "Нет фото в базе": "No photo in the database",
+  "Ещё фильтры": "More filters",
+  "Решение оператора": "Operator's decision",
+  "Сходство не ниже": "Match at least",
+  "Где был(а) в этот день": "Where they were that day",
+  "Не удалось отменить: {error}": "Could not undo: {error}",
+  Отменить: "Undo",
+  "Всё проверено": "All reviewed",
+  "Новые нарушения и слабые совпадения появятся здесь. Фильтры по камерам и периоду задаются на странице событий.":
+    "New violations and weak matches will appear here. Set the camera and period filters on the events page.",
+  Пропустить: "Skip",
+  "Сходство {n}%": "{n}% match",
+  "Нет в базе": "Not in database",
+  "Все появления": "All appearances",
 };

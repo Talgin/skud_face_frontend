@@ -11,6 +11,8 @@ export function filtersToParams(f: JournalFilters): URLSearchParams {
   if (f.tags.length) p.set("tags", f.tags.join(","));
   if (f.q.trim()) p.set("q", f.q.trim());
   if (f.subject) p.set("subject", f.subject);
+  if (f.review) p.set("review", f.review);
+  if (f.minSimilarity) p.set("min_similarity", String(f.minSimilarity));
   return p;
 }
 
