@@ -12,6 +12,9 @@ export type CameraDto = {
   models: CameraModels;
 };
 
+// what to call a camera; null = it has no readable name
+export type CameraName = { id: number; name: string | null };
+
 type RequestBody = Omit<CameraDto, "id">;
 
 export type CreateRequestCameraBody = Omit<

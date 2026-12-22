@@ -1,5 +1,6 @@
 export {
   useActivateCameraMutation,
+  useCameraNamesQuery,
   useCameraQuery,
   useCamerasQuery,
   useCreateCameraMutation,
