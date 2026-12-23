@@ -648,4 +648,23 @@ export const en: Record<string, string> = {
   "Не был(а) за 7 дней": "Not seen in 7 days",
   "Клиент видит только камеры точек своей организации. Камеру без точки видят все клиенты, пока вы не привяжете её к точке.":
     "Clients see only the cameras of their own organization's points. A camera without a point is visible to every client until you link it to one.",
+  "Нет изображения": "No picture",
+  "Показывают: {n} из {total}": "Showing: {n} of {total}",
+  "Все камеры ({n})": "All cameras ({n})",
+  "Записи и все камеры": "Recordings and all cameras",
+  "Событий пока нет": "No events yet",
+  "Требует внимания": "Needs your attention",
+  "Не удалось загрузить: {error}": "Could not load: {error}",
+  "Проверить все: {n}": "Review all {n}",
+  "Разных людей": "Different people",
+  "Из них нет в базе": "Of them, not in the database",
+  "Нарушений СИЗ": "Safety gear violations",
+  "Разных машин": "Different vehicles",
+  "События по дням": "Events by day",
+  "События по часам": "Events by hour",
+  "Всего: {n}": "Total: {n}",
+  "Демо-камеры не учитываются: {names}":
+    "Demo cameras are not counted: {names}",
+  Итоги: "Totals",
+  "Спросить ассистента": "Ask the assistant",
 };

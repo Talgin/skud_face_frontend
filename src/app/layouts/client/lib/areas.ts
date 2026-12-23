@@ -20,7 +20,5 @@ export function entryOf(area: "client" | "admin", role: Roles): string | null {
 
 /** Where a person lands after logging in. */
 export function homeOf(role: Roles): string {
-  const pages = getClientMenu(role).map((m) => m.href);
-  if (pages.includes("/events")) return "/events";
-  return pages[0] ?? entryOf("admin", role) ?? "/403";
+  return entryOf("client", role) ?? entryOf("admin", role) ?? "/403";
 }

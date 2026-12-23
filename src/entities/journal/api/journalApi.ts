@@ -3,6 +3,7 @@ import { filtersToParams } from "../lib/query";
 import type {
   JournalEvent,
   JournalFilters,
+  JournalOverview,
   JournalPage,
   LookSearchResult,
   QuickCounts,
@@ -76,6 +77,15 @@ export const journalApi = {
     request<JournalEvent>(token, `/events/${encodeURIComponent(id)}`),
   counts: (token: string | undefined, filters: JournalFilters) =>
     request<QuickCounts>(token, `/events/counts?${filtersToParams(filters)}`),
+  overview: (
+    token: string | undefined,
+    filters: JournalFilters,
+    stepH: number,
+  ) => {
+    const p = filtersToParams(filters);
+    p.set("step_h", String(stepH));
+    return request<JournalOverview>(token, `/overview?${p}`);
+  },
   // slow: seconds, and up to a minute for the first search after a quiet period
   search: (
     token: string | undefined,

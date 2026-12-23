@@ -1,4 +1,4 @@
-import { Camera, CalendarDays, Search, X } from "lucide-react";
+import { CalendarDays, Camera, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCameraNamesQuery } from "@/entities/camera";
 import {
@@ -21,13 +21,16 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { DateFilter } from "@/shared/ui/date-filter";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { Segment } from "@/shared/ui/segment";
 import { SubjectCard } from "@/widgets/AnalyticsJournal";
 import {
   activeQuick,
   countLabel,
+  type EventsStart,
   type Period,
   periodRange,
   type QuickFilter,
+  startFilters,
   toggleQuick,
 } from "../lib/events";
 import { type SearchKind, searchKind } from "../lib/searchKind";
@@ -55,58 +58,16 @@ const PERIOD_LABELS: Record<Period, string> = {
   custom: t("Свой период"),
 };
 
-function Segment<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; count?: number }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset
-      aria-label={label}
-      className="inline-flex flex-wrap rounded-lg bg-secondary p-1"
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "h-8 whitespace-nowrap rounded-md px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-            value === o.value && "bg-card text-foreground shadow-sm",
-          )}
-        >
-          {o.label}
-          {o.count !== undefined && (
-            <span className="ml-1.5 text-xs font-normal tabular-nums opacity-80">
-              {o.count}
-            </span>
-          )}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
 /**
  * Every event on one page: the gallery with a panel for the selected event, and the review desk as its
  * second mode. Replaces the journal, monitoring and history pages.
  */
 export function Events({
-  subject = "",
-  subjectName = "",
+  start = {},
   reviewing,
   onReviewing,
 }: {
-  /** open with everything about this person or car */
-  subject?: string;
-  subjectName?: string;
+  start?: EventsStart;
   reviewing: boolean;
   onReviewing: (on: boolean) => void;
 }) {
@@ -124,16 +85,19 @@ export function Events({
     [cameras],
   );
 
-  const [filters, setFilters] = useState<JournalFilters>({
-    ...EMPTY_FILTERS,
-    subject,
-  });
+  const [filters, setFilters] = useState<JournalFilters>(() =>
+    startFilters(start),
+  );
   const [query, setQuery] = useState<JournalFilters>(filters); // filters after the debounce
-  const [period, setPeriod] = useState<Period>("all");
+  const [period, setPeriod] = useState<Period>(
+    start.period === "week" ? "custom" : (start.period ?? "all"),
+  );
   const [live, setLive] = useState(false);
-  const [mode, setMode] = useState<"events" | "unique">("events");
+  const [mode, setMode] = useState<"events" | "unique">(
+    start.unique ? "unique" : "events",
+  );
   const [sort, setSort] = useState<SubjectSort>("last");
-  const [subjectLabel, setSubjectLabel] = useState(subjectName);
+  const [subjectLabel, setSubjectLabel] = useState(start.name ?? "");
   const [selected, setSelected] = useState<JournalEvent | null>(null);
   const [counts, setCounts] = useState<QuickCounts | null>(null);
   const [busy, setBusy] = useState(false);

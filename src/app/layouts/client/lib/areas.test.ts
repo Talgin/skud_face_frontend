@@ -28,9 +28,9 @@ describe("client app", () => {
         expect(routes, href).toContain(href);
   });
 
-  it("starts operators and admins at events, registrars at the face database", () => {
-    expect(homeOf(Roles.OPERATOR)).toBe("/events");
-    expect(homeOf(Roles.SUPER_ADMIN)).toBe("/events");
+  it("starts operators and admins at the overview, registrars at the face database", () => {
+    expect(homeOf(Roles.OPERATOR)).toBe("/dashboard");
+    expect(homeOf(Roles.SUPER_ADMIN)).toBe("/dashboard");
     expect(homeOf(Roles.REGISTRAR)).toBe("/faces");
   });
 });
