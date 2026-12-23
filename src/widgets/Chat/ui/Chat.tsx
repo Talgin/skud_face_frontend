@@ -363,7 +363,7 @@ export function Chat({ convId, onSelect }: Props) {
   const empty = !loading && messages.length === 0;
 
   return (
-    <div className="relative flex h-[calc(100vh-120px)] overflow-hidden">
+    <div className="relative flex h-[calc(100dvh-var(--shell))] overflow-hidden">
       {/* conversations */}
       <aside
         className={cn(

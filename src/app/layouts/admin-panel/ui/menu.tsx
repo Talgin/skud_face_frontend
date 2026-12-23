@@ -3,7 +3,7 @@ import { LanguageSwitcher } from "@/shared/ui/language-switcher";
 ("use client");
 
 import { Link, useLocation } from "@tanstack/react-router";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, ExternalLink } from "lucide-react";
 import { Roles, useRoleQuery } from "@/entities/role";
 import { LogoutButton } from "@/features/session/logout";
 import { t } from "@/shared/i18n";
@@ -16,6 +16,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/shared/ui/tooltip";
+import { entryOf, homeOf } from "../../client/lib/areas";
 import { getMenuList } from "../lib/menuList";
 import { CollapseMenuButton } from "./collapse-menu-button";
 
@@ -27,12 +28,14 @@ export function Menu({ isOpen }: MenuProps) {
   const { pathname } = useLocation();
   const { data } = useRoleQuery();
 
-  const menuList = getMenuList(data?.role ?? Roles.OPERATOR);
+  const role = data?.role ?? Roles.OPERATOR;
+  const menuList = getMenuList(role);
+  const clientEntry = entryOf("client", role) && homeOf(role);
 
   return (
     <ScrollArea className="[&>div>div[style]]:!block">
       <nav className="mt-8 h-full w-full">
-        <ul className="flex flex-col min-h-[calc(100vh-48px-36px-16px-32px)] lg:min-h-[calc(100vh-32px-40px-32px)] items-start space-y-1 px-2">
+        <ul className="flex flex-col min-h-[calc(100vh-48px-36px-16px-32px)] lg:min-h-[calc(100vh-148px)] items-start space-y-1 px-2">
           {menuList.map(({ groupLabel, menus }) => (
             <li
               className={cn("w-full", groupLabel ? "pt-5" : "")}
@@ -123,6 +126,23 @@ export function Menu({ isOpen }: MenuProps) {
             </li>
           ))}
           <li className="w-full grow flex flex-col justify-end gap-2">
+            {clientEntry && (
+              <Button
+                variant="outline"
+                className={cn(
+                  "h-10 w-full",
+                  isOpen === false ? "justify-center px-0" : "justify-start",
+                )}
+                asChild
+              >
+                <Link to={clientEntry} title={t("Открыть приложение")}>
+                  <ExternalLink size={18} />
+                  {isOpen !== false && (
+                    <span className="ml-3">{t("Открыть приложение")}</span>
+                  )}
+                </Link>
+              </Button>
+            )}
             {/* every page, not only those with a top bar (it used to be on the login and chat pages only) */}
             <LanguageSwitcher
               className={

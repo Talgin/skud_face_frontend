@@ -17,4 +17,5 @@ export {
   modelsFromKeys,
 } from "./lib/cameraModels";
 export { camerasTableColumns } from "./model/camerasTableColumns";
+export type { CameraName } from "./api/types";
 export type { Camera, Cameras } from "./model/types";

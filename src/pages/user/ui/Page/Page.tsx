@@ -44,6 +44,14 @@ export function UserPage() {
           onChange={(e) => setSearch(e.target.value)}
         />
         {/* only for those who may add: the add page would send others to /403 */}{" "}
+        <Can req={{ anyOf: ["user.batchCreate"] }}>
+          <Button
+            variant="outline"
+            onClick={() => navigate({ to: "/faces/import" })}
+          >
+            {t("Импорт из Excel")}
+          </Button>
+        </Can>
         <Can req={{ anyOf: ["user.create"] }}>
           {" "}
           <Button onClick={handleAddButtonClick}>

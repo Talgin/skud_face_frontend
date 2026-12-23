@@ -12,67 +12,28 @@ function hrefs(role: Roles): string[] {
   );
 }
 
-describe("sidebar per role", () => {
-  it("super admin manages everything", () => {
-    const menu = hrefs(Roles.SUPER_ADMIN);
-    for (const href of [
-      "/events",
-      "/monitoring/journal",
-      "/monitoring",
-      "/monitoring/history",
-      "/monitoring/search",
-      "/chat",
-      "/organization/add",
-      "/admin/add",
-      "/faces/add",
-      "/faces/import",
-      "/point/add",
+describe("admin console sidebar per role", () => {
+  it("super admin sets up everything", () => {
+    expect(hrefs(Roles.SUPER_ADMIN)).toEqual([
       "/camera",
-      "/camera/add",
-    ]) {
-      expect(menu).toContain(href);
-    }
+      "/point",
+      "/faces",
+      "/organization",
+      "/admin",
+    ]);
   });
 
-  it("admin runs a site: people, points, accounts and their own cameras - not organizations", () => {
-    const menu = hrefs(Roles.ADMIN);
-    expect(menu).toEqual(
-      expect.arrayContaining([
-        "/monitoring/journal",
-        "/chat",
-        "/faces/add",
-        "/point/add",
-        "/admin",
-        "/camera",
-      ]),
-    );
-    expect(menu).not.toContain("/camera/add");
-    expect(menu).not.toContain("/organization");
-  });
-
-  it("operator watches and reviews events, and can look people up", () => {
-    const menu = hrefs(Roles.OPERATOR);
-    expect(menu).toEqual(
-      expect.arrayContaining([
-        "/events",
-        "/monitoring/journal",
-        "/monitoring",
-        "/monitoring/history",
-        "/chat",
-        "/faces",
-      ]),
-    );
-    expect(menu).not.toContain("/faces/add");
-    expect(menu).not.toContain("/point");
-    expect(menu).not.toContain("/camera");
-    expect(menu).not.toContain("/admin");
+  it("admin runs a site: cameras, points, people and accounts - not organizations", () => {
+    expect(hrefs(Roles.ADMIN)).toEqual([
+      "/camera",
+      "/point",
+      "/faces",
+      "/admin",
+    ]);
   });
 
   it("registrar only enrolls people", () => {
-    const menu = hrefs(Roles.REGISTRAR);
-    expect(menu.sort()).toEqual(
-      ["/faces", "/faces/add", "/faces/import"].sort(),
-    );
+    expect(hrefs(Roles.REGISTRAR)).toEqual(["/faces"]);
   });
 
   it("every menu link opens a page that exists", () => {

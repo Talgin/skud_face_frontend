@@ -12,6 +12,9 @@ import type {
 } from "../model/types";
 export const JOURNAL_BASE = "/api/journal";
 
+/** Fired on `window` after a decision was saved, so the "needs review" number in the menu follows. */
+export const REVIEWED_EVENT = "journal:reviewed";
+
 export class JournalApiError extends Error {
   constructor(
     message: string,
@@ -94,6 +97,9 @@ export const journalApi = {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
+    }).then((e) => {
+      window.dispatchEvent(new Event(REVIEWED_EVENT));
+      return e;
     }),
 };
 

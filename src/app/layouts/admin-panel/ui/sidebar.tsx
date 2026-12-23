@@ -1,5 +1,6 @@
 "use client";
 import { Link } from "@tanstack/react-router";
+import { t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { BrandMark, BrandWordmark } from "@/shared/ui/brand-mark";
 import { useSidebar } from "../lib/useSidebar";
@@ -36,6 +37,7 @@ export function Sidebar() {
         >
           <BrandMark />
           <BrandWordmark
+            product={t("Настройка")}
             className={cn(
               "whitespace-nowrap transition-[transform,opacity,display] ease-in-out duration-300",
               !getOpenState()

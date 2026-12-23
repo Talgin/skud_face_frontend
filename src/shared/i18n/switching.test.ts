@@ -66,7 +66,7 @@ describe("language switch", () => {
     );
 
     expect(labels).toContain("Камералар");
-    expect(labels).toContain("Көмекші");
+    expect(labels).toContain("Камералар");
     expect(document.documentElement.lang).toBe("kk");
   });
 

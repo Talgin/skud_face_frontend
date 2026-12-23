@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { MenuIcon } from "lucide-react";
 
+import { t } from "@/shared/i18n";
 import { BrandMark, BrandWordmark } from "@/shared/ui/brand-mark";
 import { Button } from "@/shared/ui/button";
 import {
@@ -27,7 +28,7 @@ export function SheetMenu() {
         <SheetHeader>
           <Link to="/" className="flex items-center gap-3 px-2 pb-2 pt-1">
             <BrandMark />
-            <BrandWordmark />
+            <BrandWordmark product={t("Настройка")} />
             <SheetTitle className="sr-only">Nception Monitoring</SheetTitle>
           </Link>
         </SheetHeader>

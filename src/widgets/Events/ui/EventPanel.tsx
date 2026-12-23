@@ -56,7 +56,7 @@ export function EventPanel({
   return (
     <aside
       aria-label={t("Событие")}
-      className="fixed inset-y-0 right-0 z-40 w-full space-y-4 overflow-y-auto border-l bg-card p-5 shadow-xl sm:w-[420px] xl:sticky xl:top-0 xl:h-screen xl:shrink-0 xl:shadow-none"
+      className="fixed inset-y-0 right-0 z-40 w-full space-y-4 overflow-y-auto border-l bg-card p-5 shadow-xl sm:w-[420px] xl:sticky xl:top-14 xl:z-0 xl:h-[calc(100dvh-var(--shell))] xl:shrink-0 xl:shadow-none"
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0">
