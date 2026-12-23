@@ -1,5 +1,6 @@
 import { endOfDay, startOfDay, subDays } from "date-fns";
 import {
+  EMPTY_FILTERS,
   eventTitle,
   type JournalEvent,
   type JournalFilters,
@@ -49,6 +50,34 @@ export function toggleQuick(
   if (quick === "needs_review") return { ...off, review: "needs" };
   if (quick === "violations") return { ...off, violationsOnly: true };
   return { ...off, tags: [...off.tags, "known:no"] };
+}
+
+/** What the page is opened with (its URL). */
+export type EventsStart = {
+  /** everything about this person or car, and the name to show */
+  subject?: string;
+  name?: string;
+  period?: "today" | "yesterday" | "week";
+  show?: "violations" | "unknown";
+  type?: string;
+  cameras?: number[];
+  unique?: boolean;
+};
+
+export function startFilters(
+  start: EventsStart,
+  now = new Date(),
+): JournalFilters {
+  const f: JournalFilters = {
+    ...EMPTY_FILTERS,
+    subject: start.subject ?? "",
+    types: start.type ? [start.type] : [],
+    cameraIds: start.cameras ?? [],
+    ...(start.period === "week"
+      ? { since: startOfDay(subDays(now, 6)), until: undefined }
+      : periodRange(start.period ?? "all", now)),
+  };
+  return start.show ? toggleQuick(f, start.show) : f;
 }
 
 export function countLabel(n: number, cap: QuickCounts["cap"]): string {

@@ -35,6 +35,17 @@ export type QuickCounts = {
   cap: number;
 };
 
+// A period in numbers: GET /api/journal/overview. Demo cameras are not counted.
+export type JournalOverview = {
+  total: number;
+  bars: { start: string; count: number }[]; // per hour or per day, empty ones included
+  people: number; // different people from the face database
+  unknown: number; // different people who are not in it
+  vehicles: number; // different plates
+  violations: number;
+  left_out_cameras: number[];
+};
+
 // One person (by face id) or car (by plate) and how often it was seen: GET /api/journal/subjects.
 export type JournalSubject = {
   type: JournalEventType;
