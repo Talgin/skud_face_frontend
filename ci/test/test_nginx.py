@@ -6,6 +6,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 CI = Path(__file__).resolve().parent.parent
@@ -77,6 +78,11 @@ class Routes(unittest.TestCase):
             for method in ("GET", "POST", "DELETE"):
                 self.assertEqual(ask(path, "good", "good", method)[0], 404, f"{method} {path}")
 
+    def test_a_newline_in_the_address_opens_nothing(self):
+        for path in ("/api/chat/health%0a", "/api/journal/health%0A", "/api/chat/media-auth%0a%0a",
+                     "/api/v1/role%0a", "/media/face-crops-bucket%0a"):
+            self.assertEqual(ask(path, "good", "good")[0], 400, path)
+
     def test_the_other_services_get_their_requests_as_before(self):
         for path, port, inside in (("/api/v1/role/", 8000, "/api/v1/role/"),
                                    ("/api/journal/events?limit=1", 8080, "/events?limit=1"),
@@ -113,6 +119,13 @@ class Pictures(unittest.TestCase):
             self.assertEqual(ask(f"/media/face-crops-bucket/{i}.jpg", cookie="other")[0], 200)
         self.assertEqual(ask("/api/v1/role/", "good")[1]["checks"], before + 1)
 
+    def test_a_page_of_refusals_is_quick(self):
+        started = time.monotonic()
+        with ThreadPoolExecutor(40) as pool:
+            answers = list(pool.map(lambda i: ask(f"/media/face-crops-bucket/{i}.jpg", cookie="expired")[0], range(40)))
+        self.assertEqual(set(answers), {401})
+        self.assertLess(time.monotonic() - started, 3)
+
     def test_of_the_assistants_search_go_through_the_chat_service(self):
         status, body, _ = ask("/api/search/events/face%3Aa_frame.jpg/thumb?size=200", cookie="good")
         self.assertEqual((status, body["port"], body["auth"]), (200, 8080, "Bearer good"))
@@ -127,6 +140,7 @@ class Pictures(unittest.TestCase):
                                    "skud_media=good; Path=/api/search/; HttpOnly; SameSite=Strict"])
         self.assertEqual(len(ask("/api/chat/conversations", "good")[2].get_all("Set-Cookie")), 2)
         self.assertIsNone(ask("/api/v1/role/", "expired")[2].get_all("Set-Cookie"))
+        self.assertIsNone(ask("/api/v1/auth/open", "good")[2].get_all("Set-Cookie"))
         self.assertIsNone(ask("/api/v1/open")[2].get_all("Set-Cookie"))
 
 
