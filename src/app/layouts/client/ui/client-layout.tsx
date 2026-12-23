@@ -18,7 +18,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { LanguageSwitcher } from "@/shared/ui/language-switcher";
 import { entryOf } from "../lib/areas";
-import { getClientMenu, getOldPages } from "../lib/clientMenu";
+import { getClientMenu } from "../lib/clientMenu";
 import { useNeedsReview } from "../lib/useNeedsReview";
 
 /**
@@ -32,7 +32,6 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const { data } = useRoleQuery();
   const role = data?.role ?? Roles.OPERATOR;
   const menu = getClientMenu(role);
-  const oldPages = getOldPages(role);
   const adminEntry = entryOf("admin", role);
   const canReview = can(role, { anyOf: ["monitoring-approve"] });
   const counts = useNeedsReview(canReview);
@@ -112,21 +111,6 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
               <DropdownMenuLabel className="truncate font-normal">
                 {username}
               </DropdownMenuLabel>
-              {oldPages.length > 0 && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                    {t("Старые страницы")}
-                  </DropdownMenuLabel>
-                  {oldPages.map(({ href, label }) => (
-                    <DropdownMenuItem key={href} asChild>
-                      <Link to={href} className="cursor-pointer">
-                        {label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem className="cursor-pointer" onClick={logout}>
                 <LogOut className="mr-2 h-4 w-4" />

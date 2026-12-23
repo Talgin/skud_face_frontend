@@ -3,13 +3,8 @@ import { type AccessReq, type Permission, Roles } from "./types";
 export const rolePermissions: Record<Roles, ReadonlyArray<Permission>> = {
   [Roles.SUPER_ADMIN]: [
     "monitoring.view",
-    "monitoring-history.view",
-    "search.view",
     "chat.use",
-    "search.eval",
-    "search.settings",
     "monitoring-approve",
-    "monitoring-reject",
     "dashboard.view",
     "org.view",
     "org.create",
@@ -36,8 +31,6 @@ export const rolePermissions: Record<Roles, ReadonlyArray<Permission>> = {
   // the SKUD backend lets only super admins read organizations; admins see their own cameras (rolePermissions.test.ts)
   [Roles.ADMIN]: [
     "monitoring.view",
-    "monitoring-history.view",
-    "search.view",
     "chat.use",
     "dashboard.view",
     "admin.view",
@@ -55,13 +48,9 @@ export const rolePermissions: Record<Roles, ReadonlyArray<Permission>> = {
   ],
   [Roles.OPERATOR]: [
     "monitoring.view",
-    "monitoring-history.view",
-    "search.view",
     "chat.use",
-    "search.eval",
     "dashboard.view",
     "monitoring-approve",
-    "monitoring-reject",
     "user.view",
   ],
   [Roles.REGISTRAR]: [

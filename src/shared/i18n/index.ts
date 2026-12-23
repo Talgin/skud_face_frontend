@@ -61,11 +61,6 @@ export function t(key: string, vars?: Record<string, string | number>): string {
   return s;
 }
 
-/** BCP 47 tag for Intl / toLocaleString. */
-export function intlLocale(): string {
-  return current === "kk" ? "kk-KZ" : current === "en" ? "en-GB" : "ru-RU";
-}
-
 /** date-fns locale (also accepted by react-day-picker). */
 export function dateLocale() {
   return current === "kk" ? kkDate : current === "en" ? enUS : ruDate;

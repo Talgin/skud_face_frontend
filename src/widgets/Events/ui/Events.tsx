@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCameraNamesQuery } from "@/entities/camera";
 import {
   EMPTY_FILTERS,
+  JournalApiError,
   type JournalEvent,
   type JournalFilters,
   type JournalSubject,
@@ -22,7 +23,6 @@ import { DateFilter } from "@/shared/ui/date-filter";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { Segment } from "@/shared/ui/segment";
-import { SubjectCard } from "@/widgets/AnalyticsJournal";
 import {
   activeQuick,
   countLabel,
@@ -41,6 +41,7 @@ import { EventPanel } from "./EventPanel";
 import { EventTile } from "./EventTile";
 import { MoreFilters } from "./MoreFilters";
 import { ReviewDesk } from "./ReviewDesk";
+import { SubjectCard } from "./SubjectCard";
 
 const COUNTS_EVERY_MS = 30_000;
 
@@ -165,7 +166,31 @@ export function Events({
     return () => io.disconnect();
   }, [loadMore, desk, byLook]);
 
+  // a link to one event
+  const linked = start.event;
+  const [linkError, setLinkError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!linked) return;
+    let stale = false;
+    journalApi
+      .get(token, linked)
+      .then((e) => !stale && setSelected(e))
+      .catch(
+        (e: Error) =>
+          !stale &&
+          setLinkError(
+            e instanceof JournalApiError && e.status === 404
+              ? t("Этого события уже нет: события хранятся 7 дней.")
+              : e.message,
+          ),
+      );
+    return () => {
+      stale = true;
+    };
+  }, [token, linked]);
+
   function open(e: JournalEvent) {
+    setLinkError(null);
     setReviewError(null);
     setSelected(e);
   }
@@ -520,6 +545,11 @@ export function Events({
           </div>
         )}
 
+        {linkError && (
+          <output className="block rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            {linkError}
+          </output>
+        )}
         {error && (
           <div
             role="alert"

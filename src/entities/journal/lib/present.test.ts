@@ -17,8 +17,8 @@ const base: JournalEvent = {
   data: {},
 };
 
-describe("card looks", () => {
-  it("PPE shows helmet / vest with tones and the upper clothing color", () => {
+describe("event looks", () => {
+  it("PPE shows helmet / vest with tones and the clothing colors", () => {
     const e = {
       ...base,
       data: {
@@ -27,19 +27,15 @@ describe("card looks", () => {
         colors: { up: "light_blue", low: "black" },
       },
     };
-    const f = lookOf("ppe").fields(e);
+    const f = lookOf("ppe").details(e);
     expect(f[0]).toEqual({ label: "Каска", value: "нет", tone: "bad" });
     expect(f[1]).toEqual({ label: "Жилет", value: "есть", tone: "good" });
     expect(f[2]).toEqual({ label: "Верх", value: "голубой" });
-    expect(
-      lookOf("ppe")
-        .details(e)
-        .map((x) => x.label),
-    ).toContain("Низ");
+    expect(f[3]).toEqual({ label: "Низ", value: "чёрный" });
   });
 
   it("PPE marks an unjudged helmet as unknown", () => {
-    const f = lookOf("ppe").fields({
+    const f = lookOf("ppe").details({
       ...base,
       data: { helmet: null, vest: false },
     });
@@ -52,11 +48,11 @@ describe("card looks", () => {
 
   it("face and LPR use the title", () => {
     expect(
-      lookOf("face").fields({ ...base, type: "face", title: "Unknown" })[0]
+      lookOf("face").details({ ...base, type: "face", title: "Unknown" })[0]
         .value,
     ).toBe("Unknown");
     expect(
-      lookOf("lpr").fields({ ...base, type: "lpr", title: "123ABC02" })[0],
+      lookOf("lpr").details({ ...base, type: "lpr", title: "123ABC02" })[0],
     ).toEqual({
       label: "Номер",
       value: "123ABC02",

@@ -13,7 +13,12 @@ export function EventsPage() {
       onReviewing={(on) =>
         navigate({
           to: "/events",
-          search: on ? { ...start, mode: "review" } : start,
+          // the one event of a link is not part of the queue
+          search: {
+            ...start,
+            event: undefined,
+            mode: on ? "review" : undefined,
+          },
         })
       }
     />
