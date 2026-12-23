@@ -28,3 +28,5 @@ jobs:
         run: npm run build
         env:
           PUBLIC_API_BASE_URL: /api/v1
+      - name: nginx.conf in the real nginx (routes, logins, pictures)
+        run: python3 ci/test/test_nginx.py
