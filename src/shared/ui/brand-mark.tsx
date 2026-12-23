@@ -25,16 +25,20 @@ export function BrandMark({ className, iconClassName }: BrandMarkProps) {
 
 interface BrandWordmarkProps {
   className?: string;
+  product?: string;
 }
 
-export function BrandWordmark({ className }: BrandWordmarkProps) {
+export function BrandWordmark({
+  className,
+  product = BRAND_PRODUCT,
+}: BrandWordmarkProps) {
   return (
     <span className={cn("flex flex-col leading-none", className)}>
       <span className="text-[15px] font-semibold tracking-tight text-foreground">
         {BRAND_NAME}
       </span>
       <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-        {BRAND_PRODUCT}
+        {product}
       </span>
     </span>
   );

@@ -4,6 +4,7 @@ export {
   journalApi,
   journalImageUrl,
   journalLiveUrl,
+  REVIEWED_EVENT,
 } from "./api/journalApi";
 export {
   COLOR_HEX,

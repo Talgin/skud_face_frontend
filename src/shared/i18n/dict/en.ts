@@ -634,4 +634,18 @@ export const en: Record<string, string> = {
   "Менее похожие": "Less similar",
   "Ищем похожих… Первый поиск может занять до минуты.":
     "Searching… The first search can take up to a minute.",
+  Обзор: "Overview",
+  Люди: "People",
+  Разделы: "Sections",
+  "Настройка системы": "System setup",
+  Настройка: "Setup",
+  "Старые страницы": "Old pages",
+  "Учётные записи": "Accounts",
+  "Открыть приложение": "Open the app",
+  "Последнее событие: {time}": "Last event: {time}",
+  "Событий за 7 дней нет": "No events in 7 days",
+  "Включённых камер нет": "No cameras are switched on",
+  "Не был(а) за 7 дней": "Not seen in 7 days",
+  "Клиент видит только камеры точек своей организации. Камеру без точки видят все клиенты, пока вы не привяжете её к точке.":
+    "Clients see only the cameras of their own organization's points. A camera without a point is visible to every client until you link it to one.",
 };

@@ -1,5 +1,12 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  redirect,
+  useLocation,
+} from "@tanstack/react-router";
 import { AdminPanelLayout } from "@/app/layouts/admin-panel";
+import { ClientLayout } from "@/app/layouts/client";
+import { isAdminPath } from "@/app/layouts/client/lib/areas";
 
 export const Route = createFileRoute("/_auth")({
   beforeLoad: async ({ location, context }) => {
@@ -21,9 +28,11 @@ export const Route = createFileRoute("/_auth")({
 });
 
 function AuthComponent() {
+  const { pathname } = useLocation();
+  const Layout = isAdminPath(pathname) ? AdminPanelLayout : ClientLayout;
   return (
-    <AdminPanelLayout>
+    <Layout>
       <Outlet />
-    </AdminPanelLayout>
+    </Layout>
   );
 }

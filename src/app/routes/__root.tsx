@@ -21,7 +21,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
   return (
     <>
-      <hr />
       <Outlet />
       <TanStackRouterDevtools position="bottom-right" />
     </>

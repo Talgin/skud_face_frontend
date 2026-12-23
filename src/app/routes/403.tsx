@@ -18,7 +18,7 @@ function Forbidden() {
         )}
       </p>
       <Button asChild>
-        <Link to="/monitoring">{t("На главную")}</Link>
+        <Link to="/">{t("На главную")}</Link>
       </Button>
     </div>
   );

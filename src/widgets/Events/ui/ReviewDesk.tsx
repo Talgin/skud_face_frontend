@@ -164,7 +164,7 @@ export function ReviewDesk({
   const question = event && reviewQuestion(event);
 
   return (
-    <div className="flex flex-col lg:h-screen lg:flex-row">
+    <div className="flex flex-col lg:h-[calc(100dvh-var(--shell))] lg:flex-row">
       <aside className="flex max-h-72 shrink-0 flex-col border-b bg-card lg:max-h-none lg:w-80 lg:border-b-0 lg:border-r">
         <div className="space-y-3 border-b p-4">
           <Button

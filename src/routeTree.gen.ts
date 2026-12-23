@@ -16,12 +16,14 @@ import { Route as R403RouteImport } from './app/routes/403'
 import { Route as IndexRouteImport } from './app/routes/index'
 import { Route as AuthUserIndexRouteImport } from './app/routes/_auth/user/index'
 import { Route as AuthPointIndexRouteImport } from './app/routes/_auth/point/index'
+import { Route as AuthPeopleIndexRouteImport } from './app/routes/_auth/people/index'
 import { Route as AuthOrganizationIndexRouteImport } from './app/routes/_auth/organization/index'
 import { Route as AuthMonitoringIndexRouteImport } from './app/routes/_auth/monitoring/index'
 import { Route as AuthFacesIndexRouteImport } from './app/routes/_auth/faces/index'
 import { Route as AuthEventsIndexRouteImport } from './app/routes/_auth/events/index'
 import { Route as AuthDashboardIndexRouteImport } from './app/routes/_auth/dashboard/index'
 import { Route as AuthChatIndexRouteImport } from './app/routes/_auth/chat/index'
+import { Route as AuthCamerasIndexRouteImport } from './app/routes/_auth/cameras/index'
 import { Route as AuthCameraIndexRouteImport } from './app/routes/_auth/camera/index'
 import { Route as AuthAdminIndexRouteImport } from './app/routes/_auth/admin/index'
 import { Route as AuthUserAddBatchRouteImport } from './app/routes/_auth/user/add-batch'
@@ -78,6 +80,11 @@ const AuthPointIndexRoute = AuthPointIndexRouteImport.update({
   path: '/point/',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPeopleIndexRoute = AuthPeopleIndexRouteImport.update({
+  id: '/people/',
+  path: '/people/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthOrganizationIndexRoute = AuthOrganizationIndexRouteImport.update({
   id: '/organization/',
   path: '/organization/',
@@ -106,6 +113,11 @@ const AuthDashboardIndexRoute = AuthDashboardIndexRouteImport.update({
 const AuthChatIndexRoute = AuthChatIndexRouteImport.update({
   id: '/chat/',
   path: '/chat/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthCamerasIndexRoute = AuthCamerasIndexRouteImport.update({
+  id: '/cameras/',
+  path: '/cameras/',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthCameraIndexRoute = AuthCameraIndexRouteImport.update({
@@ -239,12 +251,14 @@ export interface FileRoutesByFullPath {
   '/user/add-batch': typeof AuthUserAddBatchRoute
   '/admin': typeof AuthAdminIndexRoute
   '/camera': typeof AuthCameraIndexRoute
+  '/cameras': typeof AuthCamerasIndexRoute
   '/chat': typeof AuthChatIndexRoute
   '/dashboard': typeof AuthDashboardIndexRoute
   '/events': typeof AuthEventsIndexRoute
   '/faces': typeof AuthFacesIndexRoute
   '/monitoring': typeof AuthMonitoringIndexRoute
   '/organization': typeof AuthOrganizationIndexRoute
+  '/people': typeof AuthPeopleIndexRoute
   '/point': typeof AuthPointIndexRoute
   '/user': typeof AuthUserIndexRoute
   '/user/edit/$id': typeof AuthUserEditIdRoute
@@ -271,12 +285,14 @@ export interface FileRoutesByTo {
   '/user/add-batch': typeof AuthUserAddBatchRoute
   '/admin': typeof AuthAdminIndexRoute
   '/camera': typeof AuthCameraIndexRoute
+  '/cameras': typeof AuthCamerasIndexRoute
   '/chat': typeof AuthChatIndexRoute
   '/dashboard': typeof AuthDashboardIndexRoute
   '/events': typeof AuthEventsIndexRoute
   '/faces': typeof AuthFacesIndexRoute
   '/monitoring': typeof AuthMonitoringIndexRoute
   '/organization': typeof AuthOrganizationIndexRoute
+  '/people': typeof AuthPeopleIndexRoute
   '/point': typeof AuthPointIndexRoute
   '/user': typeof AuthUserIndexRoute
   '/user/edit/$id': typeof AuthUserEditIdRoute
@@ -305,12 +321,14 @@ export interface FileRoutesById {
   '/_auth/user/add-batch': typeof AuthUserAddBatchRoute
   '/_auth/admin/': typeof AuthAdminIndexRoute
   '/_auth/camera/': typeof AuthCameraIndexRoute
+  '/_auth/cameras/': typeof AuthCamerasIndexRoute
   '/_auth/chat/': typeof AuthChatIndexRoute
   '/_auth/dashboard/': typeof AuthDashboardIndexRoute
   '/_auth/events/': typeof AuthEventsIndexRoute
   '/_auth/faces/': typeof AuthFacesIndexRoute
   '/_auth/monitoring/': typeof AuthMonitoringIndexRoute
   '/_auth/organization/': typeof AuthOrganizationIndexRoute
+  '/_auth/people/': typeof AuthPeopleIndexRoute
   '/_auth/point/': typeof AuthPointIndexRoute
   '/_auth/user/': typeof AuthUserIndexRoute
   '/_auth/user/edit/$id': typeof AuthUserEditIdRoute
@@ -339,12 +357,14 @@ export interface FileRouteTypes {
     | '/user/add-batch'
     | '/admin'
     | '/camera'
+    | '/cameras'
     | '/chat'
     | '/dashboard'
     | '/events'
     | '/faces'
     | '/monitoring'
     | '/organization'
+    | '/people'
     | '/point'
     | '/user'
     | '/user/edit/$id'
@@ -371,12 +391,14 @@ export interface FileRouteTypes {
     | '/user/add-batch'
     | '/admin'
     | '/camera'
+    | '/cameras'
     | '/chat'
     | '/dashboard'
     | '/events'
     | '/faces'
     | '/monitoring'
     | '/organization'
+    | '/people'
     | '/point'
     | '/user'
     | '/user/edit/$id'
@@ -404,12 +426,14 @@ export interface FileRouteTypes {
     | '/_auth/user/add-batch'
     | '/_auth/admin/'
     | '/_auth/camera/'
+    | '/_auth/cameras/'
     | '/_auth/chat/'
     | '/_auth/dashboard/'
     | '/_auth/events/'
     | '/_auth/faces/'
     | '/_auth/monitoring/'
     | '/_auth/organization/'
+    | '/_auth/people/'
     | '/_auth/point/'
     | '/_auth/user/'
     | '/_auth/user/edit/$id'
@@ -463,6 +487,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthPointIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/people/': {
+      id: '/_auth/people/'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof AuthPeopleIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/organization/': {
       id: '/_auth/organization/'
       path: '/organization'
@@ -503,6 +534,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof AuthChatIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/cameras/': {
+      id: '/_auth/cameras/'
+      path: '/cameras'
+      fullPath: '/cameras'
+      preLoaderRoute: typeof AuthCamerasIndexRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/camera/': {
@@ -663,12 +701,14 @@ interface AuthRouteChildren {
   AuthUserAddBatchRoute: typeof AuthUserAddBatchRoute
   AuthAdminIndexRoute: typeof AuthAdminIndexRoute
   AuthCameraIndexRoute: typeof AuthCameraIndexRoute
+  AuthCamerasIndexRoute: typeof AuthCamerasIndexRoute
   AuthChatIndexRoute: typeof AuthChatIndexRoute
   AuthDashboardIndexRoute: typeof AuthDashboardIndexRoute
   AuthEventsIndexRoute: typeof AuthEventsIndexRoute
   AuthFacesIndexRoute: typeof AuthFacesIndexRoute
   AuthMonitoringIndexRoute: typeof AuthMonitoringIndexRoute
   AuthOrganizationIndexRoute: typeof AuthOrganizationIndexRoute
+  AuthPeopleIndexRoute: typeof AuthPeopleIndexRoute
   AuthPointIndexRoute: typeof AuthPointIndexRoute
   AuthUserIndexRoute: typeof AuthUserIndexRoute
   AuthUserEditIdRoute: typeof AuthUserEditIdRoute
@@ -694,12 +734,14 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthUserAddBatchRoute: AuthUserAddBatchRoute,
   AuthAdminIndexRoute: AuthAdminIndexRoute,
   AuthCameraIndexRoute: AuthCameraIndexRoute,
+  AuthCamerasIndexRoute: AuthCamerasIndexRoute,
   AuthChatIndexRoute: AuthChatIndexRoute,
   AuthDashboardIndexRoute: AuthDashboardIndexRoute,
   AuthEventsIndexRoute: AuthEventsIndexRoute,
   AuthFacesIndexRoute: AuthFacesIndexRoute,
   AuthMonitoringIndexRoute: AuthMonitoringIndexRoute,
   AuthOrganizationIndexRoute: AuthOrganizationIndexRoute,
+  AuthPeopleIndexRoute: AuthPeopleIndexRoute,
   AuthPointIndexRoute: AuthPointIndexRoute,
   AuthUserIndexRoute: AuthUserIndexRoute,
   AuthUserEditIdRoute: AuthUserEditIdRoute,

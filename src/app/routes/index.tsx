@@ -1,8 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
+import { homeOf } from "@/app/layouts/client/lib/areas";
 import { LoginPage } from "@/pages/login";
-
-const fallback = "/monitoring" as const;
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
@@ -11,7 +10,10 @@ export const Route = createFileRoute("/")({
   component: LoginPage,
   beforeLoad: async ({ search, context }) => {
     if (context.auth.isAuthenticated) {
-      throw redirect({ to: search.redirect || fallback });
+      const { role } = context.auth;
+      throw redirect({
+        to: search.redirect || (role ? homeOf(role) : "/events"),
+      });
     }
   },
 });

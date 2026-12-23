@@ -99,9 +99,14 @@ function Segment<T extends string>({
  * second mode. Replaces the journal, monitoring and history pages.
  */
 export function Events({
+  subject = "",
+  subjectName = "",
   reviewing,
   onReviewing,
 }: {
+  /** open with everything about this person or car */
+  subject?: string;
+  subjectName?: string;
   reviewing: boolean;
   onReviewing: (on: boolean) => void;
 }) {
@@ -111,19 +116,24 @@ export function Events({
   const desk = reviewing && canReview;
 
   const { data: cameras } = useCameraNamesQuery();
+  // the filter offers cameras that are on; older events keep the name of one that is off
+  const activeCameras = cameras?.filter((c) => c.active);
   const cameraName = useCallback(
     (id: number) =>
       cameras?.find((c) => c.id === id)?.name || t("Камера {id}", { id }),
     [cameras],
   );
 
-  const [filters, setFilters] = useState<JournalFilters>(EMPTY_FILTERS);
-  const [query, setQuery] = useState<JournalFilters>(EMPTY_FILTERS); // filters after the debounce
+  const [filters, setFilters] = useState<JournalFilters>({
+    ...EMPTY_FILTERS,
+    subject,
+  });
+  const [query, setQuery] = useState<JournalFilters>(filters); // filters after the debounce
   const [period, setPeriod] = useState<Period>("all");
   const [live, setLive] = useState(false);
   const [mode, setMode] = useState<"events" | "unique">("events");
   const [sort, setSort] = useState<SubjectSort>("last");
-  const [subjectLabel, setSubjectLabel] = useState("");
+  const [subjectLabel, setSubjectLabel] = useState(subjectName);
   const [selected, setSelected] = useState<JournalEvent | null>(null);
   const [counts, setCounts] = useState<QuickCounts | null>(null);
   const [busy, setBusy] = useState(false);
@@ -434,7 +444,7 @@ export function Events({
               </div>
             </PopoverContent>
           </Popover>
-          {!!cameras?.length && (
+          {!!activeCameras?.length && (
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -457,7 +467,7 @@ export function Events({
                 align="start"
                 className="max-h-80 space-y-2.5 overflow-y-auto"
               >
-                {cameras.map((c) => (
+                {activeCameras.map((c) => (
                   <div key={c.id} className="flex items-center gap-2 text-sm">
                     <Checkbox
                       id={`events-camera-${c.id}`}

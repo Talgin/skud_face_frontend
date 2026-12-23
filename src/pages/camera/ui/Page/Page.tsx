@@ -83,23 +83,28 @@ export function CamerasPage() {
   );
 
   return (
-    <div className="container pt-16">
+    <div className="container py-8">
       {isLoading ? (
         <TableSkeleton />
       ) : (
         <>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <h1 className="mr-auto text-2xl font-semibold">{t("Камеры")}</h1>
+            {/* only for those who may add: the add page would send others to /403 */}
+            <Can req={{ anyOf: ["camera.create"] }}>
+              <Button onClick={handleAddButtonClick}>
+                <CirclePlus className="mr-2" /> {t("Добавить камеру")}
+              </Button>
+            </Can>
+          </div>
+          <p className="mb-4 max-w-3xl text-sm text-muted-foreground">
+            {t(
+              "Клиент видит только камеры точек своей организации. Камеру без точки видят все клиенты, пока вы не привяжете её к точке.",
+            )}
+          </p>
           {cameras && (
             <DataTable columns={mappedCamerasTableColumns} data={cameras} />
           )}
-          <div className="mt-4">
-            {/* only for those who may add: the add page would send others to /403 */}{" "}
-            <Can req={{ anyOf: ["camera.create"] }}>
-              {" "}
-              <Button className="float-right" onClick={handleAddButtonClick}>
-                <CirclePlus className="mr-2" /> {t("Добавить")}
-              </Button>{" "}
-            </Can>
-          </div>
         </>
       )}
     </div>
