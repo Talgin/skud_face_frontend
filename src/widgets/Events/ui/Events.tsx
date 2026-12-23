@@ -65,10 +65,13 @@ const PERIOD_LABELS: Record<Period, string> = {
  */
 export function Events({
   start = {},
+  onLinkLeft,
   reviewing,
   onReviewing,
 }: {
   start?: EventsStart;
+  /** the event of the link was closed or another one opened */
+  onLinkLeft?: () => void;
   reviewing: boolean;
   onReviewing: (on: boolean) => void;
 }) {
@@ -171,6 +174,7 @@ export function Events({
   const [linkError, setLinkError] = useState<string | null>(null);
   useEffect(() => {
     if (!linked) return;
+    setLinkError(null);
     let stale = false;
     journalApi
       .get(token, linked)
@@ -193,8 +197,12 @@ export function Events({
     setLinkError(null);
     setReviewError(null);
     setSelected(e);
+    if (linked) onLinkLeft?.();
   }
-  const close = useCallback(() => setSelected(null), []);
+  const close = useCallback(() => {
+    setSelected(null);
+    if (linked) onLinkLeft?.();
+  }, [linked, onLinkLeft]);
 
   function review(status: ReviewStatus | null) {
     if (!selected) return;
