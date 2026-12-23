@@ -30,10 +30,7 @@ import { Route as AuthUserAddBatchRouteImport } from './app/routes/_auth/user/ad
 import { Route as AuthUserAddRouteImport } from './app/routes/_auth/user/add'
 import { Route as AuthPointAddRouteImport } from './app/routes/_auth/point/add'
 import { Route as AuthOrganizationAddRouteImport } from './app/routes/_auth/organization/add'
-import { Route as AuthMonitoringSearchRouteImport } from './app/routes/_auth/monitoring/search'
-import { Route as AuthMonitoringJournalRouteImport } from './app/routes/_auth/monitoring/journal'
-import { Route as AuthMonitoringHistoryRouteImport } from './app/routes/_auth/monitoring/history'
-import { Route as AuthMonitoringIdRouteImport } from './app/routes/_auth/monitoring/$id'
+import { Route as AuthMonitoringSplatRouteImport } from './app/routes/_auth/monitoring/$'
 import { Route as AuthFacesImportRouteImport } from './app/routes/_auth/faces/import'
 import { Route as AuthFacesAddRouteImport } from './app/routes/_auth/faces/add'
 import { Route as AuthCameraAddRouteImport } from './app/routes/_auth/camera/add'
@@ -150,24 +147,9 @@ const AuthOrganizationAddRoute = AuthOrganizationAddRouteImport.update({
   path: '/organization/add',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthMonitoringSearchRoute = AuthMonitoringSearchRouteImport.update({
-  id: '/monitoring/search',
-  path: '/monitoring/search',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthMonitoringJournalRoute = AuthMonitoringJournalRouteImport.update({
-  id: '/monitoring/journal',
-  path: '/monitoring/journal',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthMonitoringHistoryRoute = AuthMonitoringHistoryRouteImport.update({
-  id: '/monitoring/history',
-  path: '/monitoring/history',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthMonitoringIdRoute = AuthMonitoringIdRouteImport.update({
-  id: '/monitoring/$id',
-  path: '/monitoring/$id',
+const AuthMonitoringSplatRoute = AuthMonitoringSplatRouteImport.update({
+  id: '/monitoring/$',
+  path: '/monitoring/$',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthFacesImportRoute = AuthFacesImportRouteImport.update({
@@ -241,10 +223,7 @@ export interface FileRoutesByFullPath {
   '/camera/add': typeof AuthCameraAddRoute
   '/faces/add': typeof AuthFacesAddRoute
   '/faces/import': typeof AuthFacesImportRoute
-  '/monitoring/$id': typeof AuthMonitoringIdRoute
-  '/monitoring/history': typeof AuthMonitoringHistoryRoute
-  '/monitoring/journal': typeof AuthMonitoringJournalRoute
-  '/monitoring/search': typeof AuthMonitoringSearchRoute
+  '/monitoring/$': typeof AuthMonitoringSplatRoute
   '/organization/add': typeof AuthOrganizationAddRoute
   '/point/add': typeof AuthPointAddRoute
   '/user/add': typeof AuthUserAddRoute
@@ -275,10 +254,7 @@ export interface FileRoutesByTo {
   '/camera/add': typeof AuthCameraAddRoute
   '/faces/add': typeof AuthFacesAddRoute
   '/faces/import': typeof AuthFacesImportRoute
-  '/monitoring/$id': typeof AuthMonitoringIdRoute
-  '/monitoring/history': typeof AuthMonitoringHistoryRoute
-  '/monitoring/journal': typeof AuthMonitoringJournalRoute
-  '/monitoring/search': typeof AuthMonitoringSearchRoute
+  '/monitoring/$': typeof AuthMonitoringSplatRoute
   '/organization/add': typeof AuthOrganizationAddRoute
   '/point/add': typeof AuthPointAddRoute
   '/user/add': typeof AuthUserAddRoute
@@ -311,10 +287,7 @@ export interface FileRoutesById {
   '/_auth/camera/add': typeof AuthCameraAddRoute
   '/_auth/faces/add': typeof AuthFacesAddRoute
   '/_auth/faces/import': typeof AuthFacesImportRoute
-  '/_auth/monitoring/$id': typeof AuthMonitoringIdRoute
-  '/_auth/monitoring/history': typeof AuthMonitoringHistoryRoute
-  '/_auth/monitoring/journal': typeof AuthMonitoringJournalRoute
-  '/_auth/monitoring/search': typeof AuthMonitoringSearchRoute
+  '/_auth/monitoring/$': typeof AuthMonitoringSplatRoute
   '/_auth/organization/add': typeof AuthOrganizationAddRoute
   '/_auth/point/add': typeof AuthPointAddRoute
   '/_auth/user/add': typeof AuthUserAddRoute
@@ -347,10 +320,7 @@ export interface FileRouteTypes {
     | '/camera/add'
     | '/faces/add'
     | '/faces/import'
-    | '/monitoring/$id'
-    | '/monitoring/history'
-    | '/monitoring/journal'
-    | '/monitoring/search'
+    | '/monitoring/$'
     | '/organization/add'
     | '/point/add'
     | '/user/add'
@@ -381,10 +351,7 @@ export interface FileRouteTypes {
     | '/camera/add'
     | '/faces/add'
     | '/faces/import'
-    | '/monitoring/$id'
-    | '/monitoring/history'
-    | '/monitoring/journal'
-    | '/monitoring/search'
+    | '/monitoring/$'
     | '/organization/add'
     | '/point/add'
     | '/user/add'
@@ -416,10 +383,7 @@ export interface FileRouteTypes {
     | '/_auth/camera/add'
     | '/_auth/faces/add'
     | '/_auth/faces/import'
-    | '/_auth/monitoring/$id'
-    | '/_auth/monitoring/history'
-    | '/_auth/monitoring/journal'
-    | '/_auth/monitoring/search'
+    | '/_auth/monitoring/$'
     | '/_auth/organization/add'
     | '/_auth/point/add'
     | '/_auth/user/add'
@@ -585,32 +549,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthOrganizationAddRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/monitoring/search': {
-      id: '/_auth/monitoring/search'
-      path: '/monitoring/search'
-      fullPath: '/monitoring/search'
-      preLoaderRoute: typeof AuthMonitoringSearchRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/monitoring/journal': {
-      id: '/_auth/monitoring/journal'
-      path: '/monitoring/journal'
-      fullPath: '/monitoring/journal'
-      preLoaderRoute: typeof AuthMonitoringJournalRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/monitoring/history': {
-      id: '/_auth/monitoring/history'
-      path: '/monitoring/history'
-      fullPath: '/monitoring/history'
-      preLoaderRoute: typeof AuthMonitoringHistoryRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/monitoring/$id': {
-      id: '/_auth/monitoring/$id'
-      path: '/monitoring/$id'
-      fullPath: '/monitoring/$id'
-      preLoaderRoute: typeof AuthMonitoringIdRouteImport
+    '/_auth/monitoring/$': {
+      id: '/_auth/monitoring/$'
+      path: '/monitoring/$'
+      fullPath: '/monitoring/$'
+      preLoaderRoute: typeof AuthMonitoringSplatRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/faces/import': {
@@ -691,10 +634,7 @@ interface AuthRouteChildren {
   AuthCameraAddRoute: typeof AuthCameraAddRoute
   AuthFacesAddRoute: typeof AuthFacesAddRoute
   AuthFacesImportRoute: typeof AuthFacesImportRoute
-  AuthMonitoringIdRoute: typeof AuthMonitoringIdRoute
-  AuthMonitoringHistoryRoute: typeof AuthMonitoringHistoryRoute
-  AuthMonitoringJournalRoute: typeof AuthMonitoringJournalRoute
-  AuthMonitoringSearchRoute: typeof AuthMonitoringSearchRoute
+  AuthMonitoringSplatRoute: typeof AuthMonitoringSplatRoute
   AuthOrganizationAddRoute: typeof AuthOrganizationAddRoute
   AuthPointAddRoute: typeof AuthPointAddRoute
   AuthUserAddRoute: typeof AuthUserAddRoute
@@ -724,10 +664,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthCameraAddRoute: AuthCameraAddRoute,
   AuthFacesAddRoute: AuthFacesAddRoute,
   AuthFacesImportRoute: AuthFacesImportRoute,
-  AuthMonitoringIdRoute: AuthMonitoringIdRoute,
-  AuthMonitoringHistoryRoute: AuthMonitoringHistoryRoute,
-  AuthMonitoringJournalRoute: AuthMonitoringJournalRoute,
-  AuthMonitoringSearchRoute: AuthMonitoringSearchRoute,
+  AuthMonitoringSplatRoute: AuthMonitoringSplatRoute,
   AuthOrganizationAddRoute: AuthOrganizationAddRoute,
   AuthPointAddRoute: AuthPointAddRoute,
   AuthUserAddRoute: AuthUserAddRoute,

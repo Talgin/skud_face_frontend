@@ -11,8 +11,6 @@ import {
   REHYDRATE,
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
-import { searchApi } from "@/entities/appearance-search";
-import { monitoringApi } from "@/entities/monitoring";
 import { sessionSlice } from "@/entities/session";
 import { authListener } from "@/features/session/login";
 import { logoutMiddleware } from "@/features/session/logout";
@@ -39,12 +37,7 @@ export function makeStore() {
         },
       })
         .prepend(authListener.middleware)
-        .concat(
-          baseApi.middleware,
-          logoutMiddleware.middleware,
-          monitoringApi.middleware,
-          searchApi.middleware,
-        ),
+        .concat(baseApi.middleware, logoutMiddleware.middleware),
   });
 
   setupListeners(store.dispatch);

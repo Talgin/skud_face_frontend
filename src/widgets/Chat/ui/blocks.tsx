@@ -14,7 +14,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { searchImageUrl } from "@/entities/appearance-search";
 import {
   type BlockData,
   type CameraItem,
@@ -25,6 +24,7 @@ import {
   type FaceItem,
   type JournalItem,
   type RecognitionItem,
+  searchImageUrl,
   type ToolBlock,
   uploadUrl,
   type VideoJob,

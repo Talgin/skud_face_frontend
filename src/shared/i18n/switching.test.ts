@@ -70,11 +70,11 @@ describe("language switch", () => {
     expect(document.documentElement.lang).toBe("kk");
   });
 
-  it("an English operator sees a PPE violation card in English", async () => {
+  it("an English operator sees a PPE violation in English", async () => {
     browserWithStoredLang("en");
     const { lookOf } = await import("@/entities/journal/lib/present");
 
-    const fields = lookOf("ppe").fields(ppeViolation);
+    const fields = lookOf("ppe").details(ppeViolation);
 
     expect(fields[0]).toEqual({ label: "Helmet", value: "no", tone: "bad" });
     expect(fields[1]).toEqual({ label: "Vest", value: "yes", tone: "good" });
@@ -83,8 +83,7 @@ describe("language switch", () => {
 
   it("dates follow the language", async () => {
     browserWithStoredLang("en");
-    const { intlLocale, dateLocale } = await import("./index");
-    expect(intlLocale()).toBe("en-GB");
+    const { dateLocale } = await import("./index");
     expect(dateLocale().code).toBe("en-US");
   });
 
@@ -92,16 +91,5 @@ describe("language switch", () => {
     browserWithStoredLang("de");
     const { getLang } = await import("./index");
     expect(getLang()).toBe("ru");
-  });
-
-  it("ages read naturally in each language", async () => {
-    browserWithStoredLang("en");
-    const en = await import("@/entities/monitoring/lib/formatPerson");
-    expect(en.yearsLabel(1)).toBe("1 year");
-    expect(en.yearsLabel(34)).toBe("34 years");
-
-    browserWithStoredLang("kk");
-    const kk = await import("@/entities/monitoring/lib/formatPerson");
-    expect(kk.yearsLabel(34)).toBe("34 жас");
   });
 });

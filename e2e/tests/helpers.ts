@@ -10,14 +10,12 @@ export function creds(role: Role): { user: string; password: string } | null {
   return user && password ? { user, password } : null;
 }
 
-/** Every page of the app and the permission it needs (mirror of menuList.ts + the route guards). */
+/** Every page of the app and the permission it needs (mirror of the menus + the route guards). */
 export const PAGES: { path: string; perm: string; name: string }[] = [
-  { path: "/monitoring/journal", perm: "monitoring.view", name: "Журнал видеоаналитики" },
-  { path: "/monitoring", perm: "monitoring.view", name: "Мониторинг" },
-  { path: "/monitoring/history", perm: "monitoring-history.view", name: "История" },
-  { path: "/monitoring/search", perm: "search.view", name: "Поиск по внешности" },
+  { path: "/events", perm: "monitoring.view", name: "События" },
+  { path: "/cameras", perm: "monitoring.view", name: "Камеры" },
   { path: "/chat", perm: "chat.use", name: "Ассистент" },
-  { path: "/dashboard", perm: "dashboard.view", name: "Дашборд" },
+  { path: "/dashboard", perm: "dashboard.view", name: "Обзор" },
   { path: "/organization", perm: "org.view", name: "Все организации" },
   { path: "/organization/add", perm: "org.create", name: "Добавить организацию" },
   { path: "/admin", perm: "admin.view", name: "Все админы" },
@@ -35,10 +33,10 @@ export const PAGES: { path: string; perm: string; name: string }[] = [
 export const PERMS: Record<Role, string[]> = {
   super_admin: PAGES.map((p) => p.perm),
   admin: [
-    "monitoring.view", "monitoring-history.view", "search.view", "chat.use", "dashboard.view", "admin.view",
+    "monitoring.view", "chat.use", "dashboard.view", "admin.view",
     "user.view", "user.create", "user.batchCreate", "point.view", "point.create", "camera.view",
   ],
-  operator: ["monitoring.view", "monitoring-history.view", "search.view", "chat.use", "dashboard.view", "user.view"],
+  operator: ["monitoring.view", "chat.use", "dashboard.view", "user.view"],
   registrar: ["user.view", "user.create", "user.batchCreate"],
 };
 

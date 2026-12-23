@@ -57,6 +57,8 @@ export type EventsStart = {
   /** everything about this person or car, and the name to show */
   subject?: string;
   name?: string;
+  /** the event to open beside the gallery */
+  event?: string;
   period?: "today" | "yesterday" | "week";
   show?: "violations" | "unknown";
   type?: string;

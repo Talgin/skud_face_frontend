@@ -7,12 +7,7 @@ export enum Roles {
 
 export type Permission =
   | "monitoring.view"
-  | "monitoring-history.view"
   | "monitoring-approve"
-  | "monitoring-reject"
-  | "search.view"
-  | "search.eval"
-  | "search.settings"
   | "chat.use"
   | "dashboard.view"
   | "org.view"

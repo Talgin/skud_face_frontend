@@ -49,32 +49,5 @@ const MENU: Item[] = [
   },
 ];
 
-// Replaced by «События»; reachable until they are switched off (step 5 of the UI redesign).
-const OLD: Omit<Item, "icon">[] = [
-  {
-    href: "/monitoring/journal",
-    label: t("Журнал видеоаналитики"),
-    required: { anyOf: ["monitoring.view"] },
-  },
-  {
-    href: "/monitoring",
-    label: t("Мониторинг"),
-    required: { anyOf: ["monitoring.view"] },
-  },
-  {
-    href: "/monitoring/history",
-    label: t("История"),
-    required: { anyOf: ["monitoring-history.view"] },
-  },
-  {
-    href: "/monitoring/search",
-    label: t("Поиск по внешности"),
-    required: { anyOf: ["search.view"] },
-  },
-];
-
 export const getClientMenu = (role: Roles) =>
   MENU.filter((m) => can(role, m.required));
-
-export const getOldPages = (role: Roles) =>
-  OLD.filter((m) => can(role, m.required));

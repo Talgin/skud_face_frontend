@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Roles } from "@/entities/role";
 import { entryOf, homeOf, isAdminPath } from "./areas";
-import { getClientMenu, getOldPages } from "./clientMenu";
+import { getClientMenu } from "./clientMenu";
 
 const ROLES = [Roles.SUPER_ADMIN, Roles.ADMIN, Roles.OPERATOR, Roles.REGISTRAR];
 const hrefs = (role: Roles) => getClientMenu(role).map((m) => m.href);
@@ -24,7 +24,7 @@ describe("client app", () => {
       (m) => m[1].replace(/\/$/, "") || "/",
     );
     for (const role of ROLES)
-      for (const { href } of [...getClientMenu(role), ...getOldPages(role)])
+      for (const { href } of getClientMenu(role))
         expect(routes, href).toContain(href);
   });
 

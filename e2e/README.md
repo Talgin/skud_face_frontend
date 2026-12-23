@@ -1,7 +1,7 @@
 # Browser tests (Playwright)
 
 Real Chrome against a deployed site: every page as every role, every harmless button, the forms
-from adding to deleting, the journal, search and the assistant, the English interface.
+from adding to deleting, events, search and the assistant, the English interface.
 
 ```bash
 # on the server (tests http://localhost); logins come from ~/.config/skud-e2e/credentials.env
@@ -22,7 +22,7 @@ that test is skipped.
 | `00-public` | login page, wrong password, every page needs a login, hidden health endpoints |
 | `01-accounts` | test organization + one login per role, created through the forms |
 | `02-forms` | add / change / remove organization, camera (start/stop), point, person, login; empty forms; an admin with their organization's cameras |
-| `03-monitoring` | journal filters and events, history, live stream, search, assistant answer |
+| `03-monitoring` | events: filters, search, one event, old addresses; assistant answer |
 | `04-crawl` | per role: the menu, every page, every non-destructive button, forbidden pages |
 | `05-language` | no Russian left in the English interface |
 | `99-cleanup` | removes anything named "E2E …" a failed run left behind, and the test logins' chats |

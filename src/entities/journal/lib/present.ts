@@ -12,7 +12,6 @@ export type Field = {
 export type TypeLook = {
   badge: string; // short label on the card
   badgeClass: string; // tailwind colors of the badge
-  fields: (e: JournalEvent) => Field[]; // 1-3 key facts on the card
   details: (e: JournalEvent) => Field[]; // everything in the detail view
 };
 
@@ -80,13 +79,6 @@ function colorFields(e: JournalEvent): Field[] {
 const face: TypeLook = {
   badge: t("Лицо"),
   badgeClass: "bg-blue-700 text-white",
-  fields: (e) => [
-    {
-      label: t("Имя"),
-      value: e.title,
-      tone: e.data.is_known ? "good" : "muted",
-    },
-  ],
   details: (e) => [
     { label: t("Имя"), value: e.title },
     {
@@ -111,19 +103,6 @@ const face: TypeLook = {
 const ppe: TypeLook = {
   badge: t("СИЗ"),
   badgeClass: "bg-amber-600 text-white",
-  fields: (e) => [
-    {
-      label: t("Каска"),
-      value: yesNo(e.data.helmet, t("есть"), t("нет")),
-      tone: tone(e.data.helmet),
-    },
-    {
-      label: t("Жилет"),
-      value: yesNo(e.data.vest, t("есть"), t("нет")),
-      tone: tone(e.data.vest),
-    },
-    ...colorFields(e).slice(0, 1),
-  ],
   details: (e) => [
     {
       label: t("Каска"),
@@ -148,7 +127,6 @@ const ppe: TypeLook = {
 const lpr: TypeLook = {
   badge: t("Номер"),
   badgeClass: "bg-emerald-700 text-white",
-  fields: (e) => [{ label: t("Номер"), value: e.title }],
   details: (e) => [
     { label: t("Номер"), value: e.title },
     { label: t("Уверенность OCR"), value: pct(e.data.plate_confidence) },
@@ -162,7 +140,6 @@ const lpr: TypeLook = {
 const generic: TypeLook = {
   badge: t("Событие"),
   badgeClass: "bg-slate-600 text-white",
-  fields: (e) => [{ label: t("Событие"), value: e.title }],
   details: (e) =>
     Object.entries(e.data).map(([k, v]) => ({
       label: k,

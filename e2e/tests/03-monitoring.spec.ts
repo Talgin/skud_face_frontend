@@ -15,215 +15,99 @@ async function as(page: Page, role: Role) {
 const problems = () => w.take().map((p) => `${p.kind}: ${p.detail}`);
 const main = (page: Page) => page.locator("main").first();
 
-async function journalCount(page: Page): Promise<number | null> {
-  const m = (await main(page).innerText()).match(/Событий:\s*([\d\s ]+)/);
-  return m ? Number(m[1].replace(/\D/g, "")) : null;
+/** The number on «Все» in the type switch: how many events match the other filters. */
+async function eventCount(page: Page): Promise<number> {
+  const all = main(page).getByRole("group", { name: "Тип аналитики" }).getByRole("button").first();
+  return Number((await all.innerText()).replace(/\D/g, ""));
 }
+// a tile shows its picture, the title, the camera with the time, and a status
+const tiles = (page: Page) => main(page).locator("button[aria-pressed]").filter({ hasText: /\d\d:\d\d/ });
 
-test.describe("analytics journal", () => {
+test.describe("events", () => {
   test.beforeEach(async ({ page }) => {
     await as(page, "operator");
-    await page.goto("/monitoring/journal");
+    await page.goto("/events");
     await settle(page, 2500);
   });
 
   test("shows the events of the last 7 days with a total", async ({ page }) => {
-    const total = await journalCount(page);
+    const total = await eventCount(page);
     test.info().annotations.push({ type: "events", description: String(total) });
-    if (total === 0) {
-      await expect(main(page)).toContainText("Нет событий за последние 7 дней");
-    } else {
-      expect(total, "no «Событий: N» counter").not.toBeNull();
-    }
+    if (total === 0) await expect(main(page)).toContainText("По этим фильтрам ничего нет");
+    else expect(await tiles(page).count()).toBeGreaterThan(0);
     expect(problems()).toEqual([]);
   });
 
-  test("«Только нарушения» leaves only violations", async ({ page }) => {
-    await main(page).getByText("Только нарушения").click();
+  test("«Нарушения» leaves only violations", async ({ page }) => {
+    await main(page).getByRole("button", { name: /^Нарушения/ }).click();
     await settle(page, 2000);
-    const cards = main(page).locator("button").filter({ hasText: /СИЗ|Номер|Лицо|Распознав/ });
-    const n = await cards.count();
-    for (let i = 0; i < Math.min(n, 20); i++) await expect(cards.nth(i)).toContainText("Нарушение");
-    expect(problems()).toEqual([]);
-  });
-
-  test("choosing one type shows only that type", async ({ page }) => {
-    const before = await journalCount(page);
-    test.skip(!before, "no events to filter");
-    // nothing ticked = every type; ticking «Распознавание лиц» leaves face events only
-    await main(page).locator("label[for='journal-type-face']").click();
-    await settle(page, 2000);
-    const after = await journalCount(page);
-    expect(after ?? 0).toBeLessThanOrEqual(before!);
-    await expect(main(page).locator("button").filter({ hasText: /^СИЗ/ })).toHaveCount(0);
-    await main(page).getByRole("button", { name: /Сбросить фильтры/ }).click();
-    await settle(page, 2000);
-    // live events keep arriving and expiring while the test runs: back to (about) the full total
-    const reset = (await journalCount(page)) ?? 0;
-    expect(Math.abs(reset - before!), `${before} before, ${reset} after reset`).toBeLessThanOrEqual(Math.max(50, before! * 0.01));
-    expect(reset).toBeGreaterThanOrEqual(after ?? 0);
+    const n = await tiles(page).count();
+    for (let i = 0; i < Math.min(n, 20); i++)
+      await expect(tiles(page).nth(i)).toContainText(/Нарушение|Подтверждено|Отклонено/);
     expect(problems()).toEqual([]);
   });
 
   test("searching for something that does not exist shows the empty state", async ({ page }) => {
-    await main(page).getByPlaceholder("Имя или номер").fill(`нет-такого-${RUN}`);
+    await main(page).getByLabel("Поиск событий").fill(`нет-такого-${RUN}`);
     await settle(page, 2500);
-    await expect(main(page)).toContainText(/Нет событий|Ничего не найдено/);
+    await expect(main(page)).toContainText("По этим фильтрам ничего нет");
     expect(problems()).toEqual([]);
   });
 
-  test("an event opens with its evidence and closes again", async ({ page }) => {
-    const card = main(page).locator("button").filter({ hasText: /Камера \d+/ }).first();
-    test.skip((await card.count()) === 0, "no events");
-    await card.click();
-    const detail = page.getByRole("dialog").or(page.locator("[data-state='open']").filter({ hasText: "ID события" })).first();
-    await expect(detail).toBeVisible();
-    await expect(detail).toContainText("ID события");
+  test("an event opens beside the gallery and closes again", async ({ page }) => {
+    test.skip((await tiles(page).count()) === 0, "no events");
+    await tiles(page).first().click();
+    const panel = page.getByRole("complementary", { name: "Событие" });
+    await expect(panel).toBeVisible();
     // the crop is shown, or a «кадр удалён» placeholder once the image has expired
-    await expect(detail.locator("img, [title*='удален'], [title*='удалён']").first()).toBeVisible();
+    await expect(panel.locator("img, [title*='удален'], [title*='удалён']").first()).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(detail).toBeHidden();
+    await expect(panel).toBeHidden();
     expect(problems()).toEqual([]);
   });
 
-  test("an event's video (±10 s) plays or says why not", async ({ page }) => {
-    const card = main(page).locator("button").filter({ hasText: /Камера \d+/ }).first();
-    test.skip((await card.count()) === 0, "no events");
-    await card.click();
-    const detail = page.getByRole("dialog").first();
-    await detail.getByRole("button", { name: /Видео ±10 с/ }).click();
-    // VIOS cuts the clip (a few seconds), then the player, or one of the readable reasons
-    await expect(
-      detail.locator("video").or(detail.getByText(/Запись недоступна|Камера не записывается|Сервис записи недоступен/)).first(),
-    ).toBeVisible({ timeout: 60_000 });
-    await page.keyboard.press("Escape");
-    expect(problems()).toEqual([]);
-  });
-
-  test("«Уникальные» shows each person / car once and opens its appearances", async ({ page }) => {
-    await main(page).getByRole("button", { name: "Уникальные", exact: true }).click();
+  test("«По людям и машинам» shows each once and opens its appearances", async ({ page }) => {
+    await main(page).getByRole("button", { name: "По людям и машинам" }).click();
     await settle(page, 2500);
-    const m = (await main(page).innerText()).match(/Уникальных:\s*([\d\s ]+)/);
-    expect(m, "no «Уникальных: N» counter").not.toBeNull();
-    const unique = Number(m![1].replace(/\D/g, ""));
-    test.info().annotations.push({ type: "unique", description: String(unique) });
-    await main(page).screenshot({ path: test.info().outputPath("unique.png") });
-    test.skip(unique === 0, "no people or plates recorded");
-    // the most frequent first, then open it: the journal lists just its events
     await main(page).getByLabel("Сортировка").selectOption("count");
     await settle(page, 2000);
     const card = main(page).locator("button").filter({ hasText: "Появлений" }).first();
+    test.skip((await card.count()) === 0, "no people or plates recorded");
     const seen = Number(((await card.innerText()).match(/Появлений\s*(\d+)/) ?? [])[1]);
-    expect(seen).toBeGreaterThan(0);
     await card.click();
     await settle(page, 2500);
     await expect(main(page)).toContainText("Все появления:");
-    const trail = (await journalCount(page)) ?? 0;
-    // events keep arriving while the test runs (the subject may be on a live camera)
-    expect(trail).toBeGreaterThanOrEqual(seen);
-    expect(trail - seen).toBeLessThanOrEqual(Math.max(30, seen * 0.02));
-    await main(page).screenshot({ path: test.info().outputPath("unique-trail.png") });
-    await main(page).getByRole("button", { name: "← К уникальным" }).click();
-    await settle(page, 2000);
-    await expect(main(page)).toContainText("Уникальных:");
+    // events keep arriving while the test runs
+    expect(await eventCount(page)).toBeGreaterThanOrEqual(seen);
     expect(problems()).toEqual([]);
   });
 
-  test("the full frame outlines the person the event is about", async ({ page }) => {
-    await main(page).locator("label[for='journal-type-ppe']").click();
-    await settle(page, 2000);
-    const card = main(page).locator("button").filter({ hasText: /Камера \d+/ }).first();
-    test.skip((await card.count()) === 0, "no PPE events");
-    await card.click();
-    const detail = page.getByRole("dialog").first();
-    const frame = detail.locator("img[alt='frame']");
-    test.skip((await frame.count()) === 0, "the frame has expired");
-    await expect(frame).toBeVisible();
-    const box = detail.getByTestId("frame-box");
-    await expect(box).toBeVisible();
-    // the outline lies inside the picture
-    const [f, b] = [await frame.boundingBox(), await box.boundingBox()];
-    expect(b!.x).toBeGreaterThanOrEqual(f!.x - 1);
-    expect(b!.y).toBeGreaterThanOrEqual(f!.y - 1);
-    expect(b!.x + b!.width).toBeLessThanOrEqual(f!.x + f!.width + 1);
-    expect(b!.y + b!.height).toBeLessThanOrEqual(f!.y + f!.height + 1);
-    await detail.screenshot({ path: test.info().outputPath("event-with-box.png") });
-    expect(problems()).toEqual([]);
-  });
-
-  test("«Показать ещё» loads the next page", async ({ page }) => {
-    const more = main(page).getByRole("button", { name: /Показать ещё/ });
-    test.skip((await more.count()) === 0, "only one page of events");
-    const cards = main(page).locator("button").filter({ hasText: /Камера \d+/ });
-    const before = await cards.count();
-    await more.click();
-    await expect.poll(() => cards.count()).toBeGreaterThan(before);
+  test("a description finds people or says nobody fits", async ({ page }) => {
+    await main(page).getByLabel("Поиск событий").fill("человек в зелёной куртке");
+    await expect(main(page).getByText("Ищем людей, похожих на описание.")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(main(page).getByText(/Ищем похожих…/)).toBeHidden({ timeout: 60_000 });
+    const found = (await tiles(page).count()) > 0;
+    expect(found || /ничего нет/.test(await main(page).innerText())).toBe(true);
     expect(problems()).toEqual([]);
   });
 });
 
-test.describe("recognition history and live monitoring", () => {
-  test("history: filters and paging work", async ({ page }) => {
+test.describe("the old event pages", () => {
+  test("lead to Events and nothing calls their addresses", async ({ page }) => {
+    const old: string[] = [];
+    page.on("request", (r) => {
+      if (/\/api\/(monitoring|events)\//.test(r.url())) old.push(r.url());
+    });
     await as(page, "operator");
-    await page.goto("/monitoring/history");
-    await settle(page, 2500);
-    await main(page).locator("button").filter({ hasText: /Выбрать дату/ }).first().click();
-    await page.keyboard.press("Escape");
-    await main(page).locator("select").first().selectOption({ index: 1 }).catch(() => {});
-    await settle(page, 1500);
-    for (const name of [/следующую/, /предыдущую/, /последнюю/, /первую/]) {
-      const b = main(page).getByRole("button", { name });
-      if (await b.isEnabled()) await b.click();
+    for (const path of ["/monitoring", "/monitoring/journal", "/monitoring/history", "/monitoring/search"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/events$/);
     }
-    expect(problems()).toEqual([]);
-  });
-
-  test("live monitoring page receives the event stream", async ({ page }) => {
-    await as(page, "operator");
-    const sse = page.waitForResponse((r) => /\/api\/events\//.test(r.url()), { timeout: 15_000 }).catch(() => null);
-    await page.goto("/monitoring");
-    await settle(page, 2500);
-    const r = await sse;
-    expect(r?.status(), "no event stream (/api/events/) opened").toBe(200);
-    await main(page).getByPlaceholder(/Поиск по имени или камере/).fill("нет-такого");
-    expect(problems()).toEqual([]);
-  });
-
-  test("dashboard filter opens and the counter stays a number", async ({ page }) => {
-    await as(page, "operator");
-    await page.goto("/dashboard");
-    await settle(page, 2000);
-    await main(page).getByRole("button", { name: /Фильтр/ }).click();
-    await page.waitForTimeout(500);
-    await page.keyboard.press("Escape");
-    await expect(main(page)).toContainText(/\d/);
-    expect(problems()).toEqual([]);
-  });
-});
-
-test.describe("appearance search", () => {
-  test("a text query returns results or says nothing was found", async ({ page }) => {
-    await as(page, "operator");
-    await page.goto("/monitoring/search");
-    await settle(page, 2000);
-    await main(page).getByPlaceholder(/например/).fill("человек в зелёной куртке");
-    await main(page).getByRole("button", { name: /^Найти$/ }).click();
-    await expect(main(page).getByText(/Ищу…/)).toBeHidden({ timeout: 60_000 });
-    await settle(page, 1000);
-    const text = await main(page).innerText();
-    expect(text, "search service reported as unavailable").not.toContain("Сервис поиска недоступен");
-    const results = await main(page).locator("img").count();
-    expect(results > 0 || /Ничего не найдено/.test(text), "neither results nor «Ничего не найдено»").toBe(true);
-    expect(problems()).toEqual([]);
-  });
-
-  test("an example query chip fills the search", async ({ page }) => {
-    await as(page, "operator");
-    await page.goto("/monitoring/search");
-    await settle(page, 1500);
-    await main(page).getByRole("button", { name: "мужчина в чёрной куртке" }).click();
-    await expect(main(page).getByPlaceholder(/например/)).toHaveValue("мужчина в чёрной куртке");
-    expect(problems()).toEqual([]);
+    // an event that is long gone says so instead of failing
+    await page.goto("/monitoring/no-such-event");
+    await expect(main(page)).toContainText("Этого события уже нет");
+    expect(old).toEqual([]);
   });
 });
 
