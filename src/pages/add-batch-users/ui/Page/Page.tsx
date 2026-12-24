@@ -1,4 +1,8 @@
-import { AddBatchUsersParams, useBatchUsersMutation } from "@/entities/user";
+import {
+  AddBatchUsersParams,
+  personErrorMessage,
+  useBatchUsersMutation,
+} from "@/entities/user";
 import {
   type BatchUserValues,
   SubmitBatchUserForm,
@@ -6,8 +10,10 @@ import {
 import { t } from "@/shared/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { ServerError } from "@/shared/ui/server-error";
+import { ImportResult } from "../ImportResult";
+
 export function AddBatchUsersPage() {
-  const [addBatchUsers, { isSuccess, error }] = useBatchUsersMutation();
+  const [addBatchUsers, { data, isSuccess, error }] = useBatchUsersMutation();
 
   function onSubmit(values: BatchUserValues) {
     const formData = new FormData();
@@ -22,7 +28,10 @@ export function AddBatchUsersPage() {
       });
     }
 
-    addBatchUsers(formData);
+    addBatchUsers({
+      body: formData,
+      organizationId: values.organizationId ?? undefined,
+    });
   }
 
   return (
@@ -33,7 +42,8 @@ export function AddBatchUsersPage() {
         </CardHeader>
         <CardContent>
           <SubmitBatchUserForm onSubmit={onSubmit} isSuccess={isSuccess} />
-          <ServerError error={error} />
+          <ServerError error={personErrorMessage(error)} />
+          {data && <ImportResult failed={data.failed} />}
         </CardContent>
       </Card>
     </div>

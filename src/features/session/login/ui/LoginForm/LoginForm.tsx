@@ -1,11 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import { useCallback } from "react";
+import { Loader2, UserRoundX } from "lucide-react";
+import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLoginMutation } from "@/entities/session";
-import { loginThunk } from "@/features/session/login";
+import { loginThunk, SWITCHED_OFF } from "@/features/session/login";
 import { t } from "@/shared/i18n";
 import { useAppDispatch } from "@/shared/model";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import {
   Form,
@@ -29,16 +30,23 @@ type Props = {
 export function LoginForm(props: Props) {
   const dispatch = useAppDispatch();
   const [_login, { isLoading }] = useLoginMutation();
+  const [switchedOff, setSwitchedOff] = useState(false);
   const form = useForm<LoginFormSchema>({
     resolver: zodResolver(loginFormSchema),
   });
 
   const onSubmitHandler = useCallback(
     ({ username, password }: LoginFormSchema) => {
+      setSwitchedOff(false);
       dispatch(loginThunk({ username, password }))
         .unwrap()
         .then(() => props.onComplete?.())
         .catch((error) => {
+          // nothing is wrong with what was typed, so the fields stay as they are
+          if (error.code === SWITCHED_OFF) {
+            setSwitchedOff(true);
+            return;
+          }
           form.setError("username", { type: "server", message: "" });
           form.setError("password", { type: "server", message: error.message });
         });
@@ -79,6 +87,17 @@ export function LoginForm(props: Props) {
             </FormItem>
           )}
         />
+        {switchedOff && (
+          <Alert>
+            <UserRoundX className="h-4 w-4" />
+            <AlertTitle>{t("Учётная запись отключена")}</AlertTitle>
+            <AlertDescription>
+              {t(
+                "Пароль верный, но вход для этой учётной записи закрыт. Обратитесь к администратору вашей организации.",
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
         <Button type="submit" disabled={isLoading}>
           {isLoading ? (
             <Loader2 className="animate-spin" />

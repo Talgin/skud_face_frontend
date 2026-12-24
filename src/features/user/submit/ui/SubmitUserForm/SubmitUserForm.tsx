@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
+import { OrganizationSelect } from "@/entities/organization";
+import { useCan } from "@/entities/role";
 import type { User } from "@/entities/user/model/types";
 import { dateLocale, t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
@@ -37,6 +39,7 @@ type Props = Omit<SubmitFormProps<UserValues>, "defaultValues"> & {
 
 export function SubmitUserForm(props: Props) {
   const router = useRouter();
+  const chooseOrganization = useCan().canAny("org.view");
   const form = useForm<UserValues>({
     resolver: zodResolver(
       props.isEditing ? editUserFormSchema : userFormSchema,
@@ -71,6 +74,22 @@ export function SubmitUserForm(props: Props) {
   ) : (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmitHandler)} className="space-y-8">
+        {chooseOrganization && (
+          <FormField
+            control={form.control}
+            name="organizationId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("Организация:")}</FormLabel>
+                <OrganizationSelect
+                  value={field.value ?? null}
+                  onChange={field.onChange}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name="name"

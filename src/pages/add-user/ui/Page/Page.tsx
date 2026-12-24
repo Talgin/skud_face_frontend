@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { useCreateUserMutation } from "@/entities/user";
+import { personErrorMessage, useCreateUserMutation } from "@/entities/user";
 import { type CreateValues, SubmitUserForm } from "@/features/user/submit";
 import { t } from "@/shared/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -24,6 +24,7 @@ export function AddUserPage() {
           : undefined,
         department: values.department?.trim() || undefined,
         position: values.position?.trim() || undefined,
+        organization_id: values.organizationId ?? undefined,
       },
       body: formData,
     });
@@ -39,7 +40,7 @@ export function AddUserPage() {
           {/* TODO: пофиксить */
           /* @ts-ignore */}
           <SubmitUserForm onSubmit={onSubmit} isSuccess={isSuccess} />
-          <ServerError error={error} />
+          <ServerError error={personErrorMessage(error)} />
         </CardContent>
       </Card>
     </div>

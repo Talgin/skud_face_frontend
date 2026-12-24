@@ -1,3 +1,3 @@
 export { authListener } from "./model/authMiddleware";
-export { loginThunk } from "./model/login";
+export { loginThunk, SWITCHED_OFF } from "./model/login";
 export { LoginForm } from "./ui/LoginForm/LoginForm";

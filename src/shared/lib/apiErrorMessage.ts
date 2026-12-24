@@ -1,12 +1,41 @@
 import { t } from "@/shared/i18n";
 
+/** Answers of the backend (always English) that people see often enough to be translated. */
+function knownDetail(detail: string): string | null {
+  switch (detail) {
+    case "Account is switched off":
+      return t("Учётная запись отключена");
+    case "Invalid username or password":
+      return t("Неверная почта или пароль");
+    case "Operation not permitted":
+      return t("Недостаточно прав для этого действия");
+    case "Person not found":
+      return t("Человек не найден");
+    case "Employee with this card ID or username already exists":
+      return t(
+        "Учётная запись с таким номером карты или именем пользователя уже есть",
+      );
+    case "A person with this card id already exists":
+      return t(
+        "Человек с таким номером карты уже есть. В одной организации номера карт не повторяются.",
+      );
+    case "Organization not found":
+      return t("Организация не найдена");
+    case "No photo with this card id":
+      return t("Нет фото с таким номером карты");
+    default:
+      return null;
+  }
+}
+
 /**
  * What to tell the user about a failed API call (an RTK Query `error`).
  * FastAPI answers {detail: "..."} or, for validation errors, {detail: [{msg, loc}, ...]}.
  */
 export function apiErrorMessage(error: unknown): string | null {
   if (!error) return null;
-  if (typeof error !== "object") return String(error);
+  if (typeof error !== "object")
+    return knownDetail(String(error)) ?? String(error);
   const e = error as {
     status?: unknown;
     data?: unknown;
@@ -18,7 +47,9 @@ export function apiErrorMessage(error: unknown): string | null {
     e.data && typeof e.data === "object" && "detail" in e.data
       ? (e.data as { detail: unknown }).detail
       : e.data;
-  if (typeof detail === "string" && detail.trim()) return detail;
+  if (typeof detail === "string" && detail.trim()) {
+    return knownDetail(detail) ?? detail;
+  }
   if (Array.isArray(detail)) {
     const parts = detail
       .map((d) =>

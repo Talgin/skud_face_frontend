@@ -1,6 +1,11 @@
 import { useParams } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { useUpdateUserMutation, useUserQuery } from "@/entities/user";
+import { useCan } from "@/entities/role";
+import {
+  personErrorMessage,
+  useUpdateUserMutation,
+  useUserQuery,
+} from "@/entities/user";
 import { SubmitUserForm, type UserValues } from "@/features/user/submit";
 import { t } from "@/shared/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -8,7 +13,12 @@ import { ServerError } from "@/shared/ui/server-error";
 export function EditUserPage() {
   const { id } = useParams({ strict: false });
   const userId = parseInt(id ?? "");
-  const { data: user, isSuccess: isUserSuccess } = useUserQuery(userId);
+  const chooseOrganization = useCan().canAny("org.view");
+  const {
+    data: user,
+    isSuccess: isUserSuccess,
+    error: loadError,
+  } = useUserQuery(userId);
   const [updateUser, { isSuccess, error }] = useUpdateUserMutation();
 
   function onSubmit(values: UserValues) {
@@ -31,6 +41,10 @@ export function EditUserPage() {
             // "" clears the field on the server
             department: values.department?.trim() ?? "",
             position: values.position?.trim() ?? "",
+            // 0 takes the person out of their organization, left out it stays as it is
+            organization_id: chooseOrganization
+              ? (values.organizationId ?? 0)
+              : undefined,
           },
           body: formData,
         },
@@ -53,7 +67,7 @@ export function EditUserPage() {
               isEditing={true}
             />
           )}
-          <ServerError error={error} />
+          <ServerError error={personErrorMessage(error ?? loadError)} />
         </CardContent>
       </Card>
     </div>

@@ -557,4 +557,38 @@ export const en: Record<string, string> = {
   "Спросить ассистента": "Ask the assistant",
   "Этого события уже нет: события хранятся 7 дней.":
     "This event is gone: events are kept for 7 days.",
+  "Учётная запись отключена": "This account is switched off",
+  "Неверная почта или пароль": "Wrong email or password",
+  "Человек не найден": "Person not found",
+  "Учётная запись с таким номером карты или именем пользователя уже есть":
+    "An account with this card number or username already exists",
+  "Нет фото с таким номером карты": "No photo with this card number",
+  Организация: "Organization",
+  "Без организации": "No organization",
+  "Не удалось загрузить список организаций": "Could not load the organizations",
+  "Без организации людей видят только суперадминистраторы: клиенты не найдут их в своих списках.":
+    "People without an organization are seen by super admins only: clients will not find them in their lists.",
+  "Человек с таким номером карты уже есть. В одной организации номера карт не повторяются.":
+    "Somebody already has this card number. Card numbers cannot repeat within one organization.",
+  "Ваша учётная запись не привязана к организации, поэтому добавить людей нельзя. Попросите суперадминистратора указать вашу организацию.":
+    "Your account has no organization, so you cannot add people. Ask a super admin to set your organization.",
+  "Здесь видны только люди вашей организации. Если они должны быть в списке, попросите суперадминистратора проверить, к какой организации относятся они и ваша учётная запись.":
+    "You see only the people of your organization here. If some should be listed, ask a super admin to check which organization they and your account belong to.",
+  "Импорт завершён, но добавлены не все. Не добавлено: {n}":
+    "The import is finished, but not everybody was added. Not added: {n}",
+  "Импорт завершён, все люди добавлены":
+    "The import is finished, everybody was added",
+  "Организация №{id}": "Organization no. {id}",
+  "Людей без организации: {n}. Их видят только суперадминистраторы.":
+    "People without an organization: {n}. Only super admins see them.",
+  "Показать их": "Show them",
+  "Пароль верный, но вход для этой учётной записи закрыт. Обратитесь к администратору вашей организации.":
+    "Your password is right, but this account may not log in. Please contact your organization's administrator.",
+  "Учётная запись включена: с ней можно войти в систему.":
+    "The account is on: it can log in.",
+  "Учётная запись отключена: войти с ней нельзя, а открытые сеансы закроются.":
+    "The account is off: it cannot log in, and its open sessions end.",
+  "Нельзя отключить свою учётную запись: вы не сможете войти. Попросите другого администратора.":
+    "You cannot switch off your own account: you would not be able to log in. Ask another administrator.",
+  "Организация не найдена": "Organization not found",
 };

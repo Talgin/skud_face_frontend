@@ -28,6 +28,7 @@ export const userFormSchema = z.object({
   birthDate: z.date().nullish(),
   department: z.string().nullish(),
   position: z.string().nullish(),
+  organizationId: z.number().nullish(),
   photo: fileSchema,
 });
 
@@ -40,5 +41,6 @@ export const editUserFormSchema = z.object({
   birthDate: z.date().nullish(),
   department: z.string().nullish(),
   position: z.string().nullish(),
+  organizationId: z.number().nullish(),
   photo: z.date().optional(),
 });

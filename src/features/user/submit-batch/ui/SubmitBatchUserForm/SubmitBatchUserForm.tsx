@@ -1,6 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback } from "react";
 import { useForm } from "react-hook-form";
+import { OrganizationSelect } from "@/entities/organization";
+import { useCan } from "@/entities/role";
 import { t } from "@/shared/i18n";
 import type { SubmitFormProps } from "@/shared/types";
 import { Button } from "@/shared/ui/button";
@@ -19,6 +21,7 @@ import type { BatchUserValues } from "../../model/types";
 type Props = SubmitFormProps<BatchUserValues>;
 
 export function SubmitBatchUserForm(props: Props) {
+  const chooseOrganization = useCan().canAny("org.view");
   const form = useForm<BatchUserValues>({
     resolver: zodResolver(batchUserFormSchema),
   });
@@ -33,6 +36,22 @@ export function SubmitBatchUserForm(props: Props) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmitHandler)} className="space-y-8">
+        {chooseOrganization && (
+          <FormField
+            control={form.control}
+            name="organizationId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("Организация:")}</FormLabel>
+                <OrganizationSelect
+                  value={field.value ?? null}
+                  onChange={field.onChange}
+                />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name="excelFile"
@@ -45,8 +64,7 @@ export function SubmitBatchUserForm(props: Props) {
                   type="file"
                   accept=".xlsx"
                   onChange={(event) => {
-                    const fileList = event.target.files;
-                    field.onChange(fileList?.[0] ?? null);
+                    field.onChange(event.target.files);
                   }}
                   name={field.name}
                   ref={field.ref}

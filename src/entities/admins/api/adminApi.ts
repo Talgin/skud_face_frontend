@@ -9,10 +9,13 @@ import type {
 
 export const basePath = "/employee";
 
+// the backend defaults to 10 records per request
+const LIST_LIMIT = 1000;
+
 export const adminApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     admins: build.query<Admin[], void>({
-      query: () => ({ url: basePath }),
+      query: () => ({ url: basePath, params: { limit: LIST_LIMIT } }),
       transformResponse: (response: AdminDto[]) => response.map(mapAdmin),
       providesTags: [EMPLOYEE_TAG],
     }),
