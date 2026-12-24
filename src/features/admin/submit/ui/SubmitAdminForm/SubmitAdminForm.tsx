@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { useOrganizationsQuery } from "@/entities/organization";
+import { useCan } from "@/entities/role";
 import { t } from "@/shared/i18n";
 import type { SubmitFormProps } from "@/shared/types";
 import { Button } from "@/shared/ui/button";
@@ -10,6 +11,7 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -38,10 +40,14 @@ export function SubmitAdminForm(props: Props) {
     resolver: zodResolver(
       props.isEditing ? editAdminFormSchema : submitAdminFormSchema,
     ),
-    defaultValues: props.defaultValues,
+    // a new account is meant to be used: switched off, it could not log in
+    defaultValues: props.defaultValues ?? { isActive: true },
   });
 
-  const { data: organizations } = useOrganizationsQuery();
+  const { canAny } = useCan();
+  const { data: organizations } = useOrganizationsQuery(undefined, {
+    skip: !canAny("org.view"),
+  });
 
   const onSubmitHandler = useCallback(
     (values: AdminValues) => {
@@ -209,6 +215,13 @@ export function SubmitAdminForm(props: Props) {
                   onCheckedChange={field.onChange}
                 />
               </FormControl>
+              <FormDescription>
+                {field.value
+                  ? t("Учётная запись включена: с ней можно войти в систему.")
+                  : t(
+                      "Учётная запись отключена: войти с ней нельзя, а открытые сеансы закроются.",
+                    )}
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

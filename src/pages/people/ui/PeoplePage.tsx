@@ -8,7 +8,7 @@ import {
   type JournalSubject,
   journalApi,
 } from "@/entities/journal";
-import { matchesPersonSearch, useUsersQuery } from "@/entities/user";
+import { matchesPersonSearch, NoPeople, useUsersQuery } from "@/entities/user";
 import { t } from "@/shared/i18n";
 import { useAppSelector } from "@/shared/model";
 import { Input } from "@/shared/ui/input";
@@ -64,11 +64,10 @@ export function PeoplePage() {
         </div>
       </div>
       <ServerError error={error} />
-      {!isLoading && !error && rows.length === 0 && (
+      {!isLoading && !error && people.length === 0 && <NoPeople />}
+      {people.length > 0 && rows.length === 0 && (
         <p className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-          {people.length
-            ? t("Никого не найдено")
-            : t("В базе лиц пока никого нет")}
+          {t("Никого не найдено")}
         </p>
       )}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-3">

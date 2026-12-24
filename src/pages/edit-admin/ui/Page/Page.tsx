@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { useAdminQuery, useUpdateAdminMutation } from "@/entities/admins";
 import {
   type AdminValues,
+  accountErrorMessage,
   buildAdminUpdateBody,
   SubmitAdminForm,
 } from "@/features/admin/submit";
@@ -52,7 +53,7 @@ export function EditAdminPage() {
               isEditing={true}
             />
           )}
-          <ServerError error={error} />
+          <ServerError error={accountErrorMessage(error)} />
         </CardContent>
       </Card>
     </div>

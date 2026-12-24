@@ -1,4 +1,4 @@
-import { ScanFace } from "lucide-react";
+import { Building2, ScanFace } from "lucide-react";
 import { tablePermissions } from "@/entities/role";
 import { t } from "@/shared/i18n";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -9,7 +9,13 @@ import type { User } from "../model/types";
 
 const EDIT_ROUTE = "/faces/edit";
 
-export function PersonCard({ user }: { user: User }) {
+type Props = {
+  user: User;
+  /** The organization's name, null when there is none; left out for those who see only their own. */
+  organization?: string | null;
+};
+
+export function PersonCard({ user, organization }: Props) {
   const [deleteUser, { isSuccess, isLoading }] = useDeleteUserMutation();
 
   return (
@@ -59,6 +65,17 @@ export function PersonCard({ user }: { user: User }) {
         {personMeta(user) ? (
           <p className="text-sm text-muted-foreground">{personMeta(user)}</p>
         ) : null}
+        {organization !== undefined && (
+          <p
+            className={`flex items-center gap-1.5 text-sm ${organization === null ? "font-medium text-amber-700 dark:text-amber-400" : ""}`}
+            title={organization ?? undefined}
+          >
+            <Building2 className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              {organization ?? t("Без организации")}
+            </span>
+          </p>
+        )}
         <p className="flex items-center gap-1.5 text-sm">
           <span
             className={`h-2 w-2 rounded-full ${user.isActive ? "bg-green-600" : "bg-muted-foreground"}`}

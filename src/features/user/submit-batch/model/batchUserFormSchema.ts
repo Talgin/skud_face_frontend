@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { t } from "@/shared/i18n";
 export const batchUserFormSchema = z.object({
+  organizationId: z.number().nullish(),
   excelFile: z
     .any()
     .refine(

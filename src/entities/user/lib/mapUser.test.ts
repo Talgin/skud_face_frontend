@@ -55,6 +55,11 @@ describe("mapUser", () => {
     });
   });
 
+  it("keeps the organization, null when there is none", () => {
+    expect(mapUser({ ...dto, organization_id: 3 }).organizationId).toBe(3);
+    expect(mapUser(dto).organizationId).toBeNull();
+  });
+
   it("keeps department and position", () => {
     const user = mapUser({ ...dto, department: "AI", position: "Lead" });
     expect([user.department, user.position]).toEqual(["AI", "Lead"]);

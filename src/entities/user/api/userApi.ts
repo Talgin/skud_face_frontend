@@ -1,7 +1,7 @@
 import { baseApi, PERSON_TAG } from "@/shared/api";
 import { mapUser } from "../lib/mapUser";
 import type { User } from "../model/types";
-import type { UserDto, UserQueryParams } from "./types";
+import type { BatchResult, UserDto, UserQueryParams } from "./types";
 
 const basePath = "/person";
 // the backend defaults to 10 records per request
@@ -31,11 +31,15 @@ export const userApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [PERSON_TAG],
     }),
-    batchUsers: build.mutation<void, FormData>({
-      query: (formData) => ({
+    batchUsers: build.mutation<
+      BatchResult,
+      { body: FormData; organizationId?: number }
+    >({
+      query: ({ body, organizationId }) => ({
         url: `${basePath}/add_batch`,
         method: "POST",
-        body: formData,
+        params: { organization_id: organizationId },
+        body,
       }),
       invalidatesTags: [PERSON_TAG],
     }),

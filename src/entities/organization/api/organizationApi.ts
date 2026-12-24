@@ -7,10 +7,13 @@ import type {
   UpdateRequestOrganizationBody,
 } from "./types";
 
+// the backend defaults to 10 records per request
+const LIST_LIMIT = 1000;
+
 export const organizationApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     organizations: build.query<Organization[], void>({
-      query: () => ({ url: "/organization" }),
+      query: () => ({ url: "/organization", params: { limit: LIST_LIMIT } }),
       transformResponse: (response: OrganizationDto[]) =>
         response.map(mapOrganization),
       providesTags: [ORGANIZATION_TAG],

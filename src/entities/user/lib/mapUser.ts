@@ -14,5 +14,6 @@ export function mapUser(dto: UserDto): User {
     position: dto.position ?? null,
     photoPath: dto.photo_path,
     facePhotoUrl: dto.face_photo_url ?? null,
+    organizationId: dto.organization_id ?? null,
   };
 }

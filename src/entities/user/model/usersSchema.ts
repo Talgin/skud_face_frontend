@@ -19,6 +19,8 @@ export const userSchema = z.object({
   position: z.string().nullable(),
   photoPath: z.string(),
   facePhotoUrl: z.string().nullable(),
+  // null: only super admins see this person
+  organizationId: z.number().nullable(),
 });
 
 export const usersSchema = userSchema.array();

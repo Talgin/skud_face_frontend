@@ -9,3 +9,4 @@ export {
 export { organizationSchema } from "./model/organizationSchema";
 export { organizationTableColumns } from "./model/organizationTableColumns";
 export type { Organization, Organizations } from "./model/types";
+export { OrganizationSelect } from "./ui/OrganizationSelect";
