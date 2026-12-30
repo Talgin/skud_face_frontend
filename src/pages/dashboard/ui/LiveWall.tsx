@@ -60,7 +60,7 @@ export function LiveWall({
             className={cn(
               "rounded-md px-2 py-0.5 text-xs font-medium",
               all
-                ? "bg-green-100 text-green-800"
+                ? "bg-success-soft text-success-text"
                 : "bg-muted text-muted-foreground",
             )}
           >

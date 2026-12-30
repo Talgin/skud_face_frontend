@@ -6,7 +6,6 @@ import {
   subjectTitle,
 } from "@/entities/journal";
 import { t } from "@/shared/i18n";
-import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
 
 type Props = {
@@ -38,15 +37,10 @@ export function SubjectCard({ subject, cameraName, token, onOpen }: Props) {
           alt={title}
           className="w-full aspect-[4/3] object-cover bg-muted"
         />
-        <span
-          className={cn(
-            "absolute left-2 top-2 rounded px-2 py-0.5 text-[11px] font-medium",
-            look.badgeClass,
-          )}
-        >
+        <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-2xs font-medium text-white">
           {look.badge}
         </span>
-        <span className="absolute right-2 top-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">
+        <span className="absolute right-2 top-2 rounded bg-black/70 px-2 py-0.5 text-2xs font-medium text-white">
           ×{subject.count}
         </span>
       </div>

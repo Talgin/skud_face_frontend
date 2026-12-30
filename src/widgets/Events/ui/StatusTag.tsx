@@ -4,9 +4,9 @@ import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { similarityOf } from "../lib/events";
 
 const TONES = {
-  good: "bg-green-100 text-green-800",
-  bad: "bg-red-100 text-red-800",
-  warn: "bg-amber-100 text-amber-900",
+  good: "bg-success-soft text-success-text",
+  bad: "bg-destructive-soft text-destructive-text",
+  warn: "bg-warning-soft text-warning-text",
   plain: "bg-muted text-muted-foreground",
 } as const;
 

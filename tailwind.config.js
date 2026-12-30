@@ -30,6 +30,8 @@ module.exports = {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          soft: "hsl(var(--destructive-soft))",
+          text: "hsl(var(--destructive-text))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -42,10 +44,23 @@ module.exports = {
         success: {
           DEFAULT: "hsl(var(--success))",
           foreground: "hsl(var(--success-foreground))",
+          soft: "hsl(var(--success-soft))",
+          text: "hsl(var(--success-text))",
         },
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
+          soft: "hsl(var(--warning-soft))",
+          text: "hsl(var(--warning-text))",
+        },
+        mark: {
+          good: "hsl(var(--mark-good))",
+          bad: "hsl(var(--mark-bad))",
+          neutral: "hsl(var(--mark-neutral))",
+        },
+        brand: {
+          from: "hsl(var(--brand-from))",
+          to: "hsl(var(--brand-to))",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -67,6 +82,9 @@ module.exports = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      fontSize: {
+        "2xs": "0.6875rem",
       },
       fontFamily: {
         sans: ["var(--font-sans)", ...fontFamily.sans],

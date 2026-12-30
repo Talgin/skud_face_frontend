@@ -35,7 +35,7 @@ export function LiveTile({
   }, [cameraId, playing, onPlaying]);
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-900">
+    <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
       <video
         ref={videoRef}
         className="h-full w-full object-cover"
@@ -54,7 +54,7 @@ export function LiveTile({
         <span
           className={cn(
             "h-2 w-2 shrink-0 rounded-full",
-            playing ? "bg-green-400" : failed ? "bg-red-400" : "bg-white/50",
+            playing ? "bg-mark-good" : failed ? "bg-mark-bad" : "bg-white/50",
           )}
         />
         <span className="truncate">{name}</span>

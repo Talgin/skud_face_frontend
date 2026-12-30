@@ -43,7 +43,7 @@ export function Menu({ isOpen }: MenuProps) {
               key={groupLabel}
             >
               {(isOpen && groupLabel) || isOpen === undefined ? (
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 px-4 pb-2 max-w-[248px] truncate">
+                <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 px-4 pb-2 max-w-[248px] truncate">
                   {groupLabel}
                 </p>
               ) : !isOpen && isOpen !== undefined && groupLabel ? (

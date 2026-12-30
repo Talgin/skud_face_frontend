@@ -41,7 +41,7 @@ export function LoginPage() {
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Brand panel */}
       <aside className="dark relative hidden overflow-hidden bg-background text-foreground lg:flex lg:flex-col lg:justify-between p-12">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_15%_10%,hsl(var(--primary)/0.28),transparent_60%),radial-gradient(60%_50%_at_90%_90%,rgba(34,211,238,0.16),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_15%_10%,hsl(var(--primary)/0.28),transparent_60%),radial-gradient(60%_50%_at_90%_90%,hsl(var(--brand-to)/0.16),transparent_60%)]" />
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(hsl(var(--foreground))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground))_1px,transparent_1px)] [background-size:44px_44px]" />
 
         <div className="relative flex items-center gap-3">
@@ -53,7 +53,7 @@ export function LoginPage() {
           <h2 className="text-4xl font-semibold leading-tight tracking-tight">
             {t("Видеоаналитика")}
             <br />
-            <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-brand-from to-brand-to bg-clip-text text-transparent">
               {t("под полным контролем")}
             </span>
           </h2>

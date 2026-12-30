@@ -101,7 +101,7 @@ export function DashboardPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+          className="rounded-lg border border-destructive/30 bg-destructive-soft p-3 text-sm text-destructive-text"
         >
           {t("Не удалось загрузить: {error}", { error })}
         </div>

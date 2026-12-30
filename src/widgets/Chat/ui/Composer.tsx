@@ -87,7 +87,7 @@ export function Composer({
                 <div
                   className={cn(
                     "text-muted-foreground",
-                    f.error && "text-destructive",
+                    f.error && "text-destructive-text",
                   )}
                 >
                   {f.error

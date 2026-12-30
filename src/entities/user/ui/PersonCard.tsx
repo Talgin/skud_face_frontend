@@ -67,7 +67,7 @@ export function PersonCard({ user, organization }: Props) {
         ) : null}
         {organization !== undefined && (
           <p
-            className={`flex items-center gap-1.5 text-sm ${organization === null ? "font-medium text-amber-700 dark:text-amber-400" : ""}`}
+            className={`flex items-center gap-1.5 text-sm ${organization === null ? "font-medium text-warning-text" : ""}`}
             title={organization ?? undefined}
           >
             <Building2 className="h-4 w-4 shrink-0" />
@@ -78,7 +78,7 @@ export function PersonCard({ user, organization }: Props) {
         )}
         <p className="flex items-center gap-1.5 text-sm">
           <span
-            className={`h-2 w-2 rounded-full ${user.isActive ? "bg-green-600" : "bg-muted-foreground"}`}
+            className={`h-2 w-2 rounded-full ${user.isActive ? "bg-success" : "bg-muted-foreground"}`}
           />
           {user.isActive ? t("активен") : t("неактивен")}
         </p>

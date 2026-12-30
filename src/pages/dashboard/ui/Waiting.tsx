@@ -25,7 +25,7 @@ export function Waiting({
       <div className="flex items-center gap-2.5 border-b px-5 py-4">
         <h2 className="font-semibold">{t("Требует внимания")}</h2>
         {n > 0 && (
-          <span className="rounded-full bg-amber-100 px-2 text-sm font-semibold tabular-nums text-amber-900">
+          <span className="rounded-full bg-warning-soft px-2 text-sm font-semibold tabular-nums text-warning-text">
             {label}
           </span>
         )}
@@ -38,7 +38,7 @@ export function Waiting({
         </div>
       )}
       {!data && error && (
-        <p role="alert" className="p-5 text-sm text-red-800">
+        <p role="alert" className="p-5 text-sm text-destructive-text">
           {t("Не удалось загрузить: {error}", { error })}
         </p>
       )}
