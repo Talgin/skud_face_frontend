@@ -86,6 +86,16 @@ export function countLabel(n: number, cap: QuickCounts["cap"]): string {
   return n >= cap ? `${cap - 1}+` : String(n);
 }
 
+// The number on a type's tab ("" = all types); undefined when not known, so the tab shows no number, not 0.
+export function typeCount(
+  byType: Record<string, number> | null,
+  type: string,
+): number | undefined {
+  if (!byType) return undefined;
+  if (type) return byType[type] ?? 0;
+  return Object.values(byType).reduce((a, b) => a + b, 0);
+}
+
 /** How many settings are on inside «Ещё фильтры». */
 export function extraFilterCount(f: JournalFilters): number {
   return (

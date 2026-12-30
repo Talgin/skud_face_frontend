@@ -32,6 +32,7 @@ import {
   type QuickFilter,
   startFilters,
   toggleQuick,
+  typeCount,
 } from "../lib/events";
 import { type SearchKind, searchKind } from "../lib/searchKind";
 import { useEventFeed } from "../lib/useEventFeed";
@@ -251,10 +252,7 @@ export function Events({
     ],
     [],
   );
-  const allCount = Object.values(unique ? people.byType : feed.byType).reduce(
-    (a, b) => a + b,
-    0,
-  );
+  const byType = unique ? people.byType : feed.byType;
 
   const tile = ({ event }: { event: JournalEvent }) => (
     <EventTile
@@ -372,9 +370,7 @@ export function Events({
               options={TYPES.map(({ type, label }) => ({
                 value: type,
                 label,
-                count: type
-                  ? ((unique ? people.byType : feed.byType)[type] ?? 0)
-                  : allCount,
+                count: typeCount(byType, type),
               }))}
               onChange={(type) =>
                 setFilters((f) => ({ ...f, types: type ? [type] : [] }))
