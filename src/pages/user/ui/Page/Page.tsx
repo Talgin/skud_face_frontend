@@ -132,7 +132,7 @@ export function UserPage() {
       </div>
 
       {unassigned > 0 && organization === undefined && (
-        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
           <p className="mr-auto">
             {t(
               "Людей без организации: {n}. Их видят только суперадминистраторы.",

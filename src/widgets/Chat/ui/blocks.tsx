@@ -118,7 +118,7 @@ export function ToolCard({
         ) : block.ok ? (
           <Icon className="h-3.5 w-3.5" />
         ) : (
-          <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
+          <AlertTriangle className="h-3.5 w-3.5 text-destructive-text" />
         )}
         <span className="truncate">{toolTitle(block)}</span>
         {data?.type === "events" && data.understood && (
@@ -130,7 +130,9 @@ export function ToolCard({
           {t("выполняется…")}
         </div>
       ) : block.error && data?.type !== "cameras" ? (
-        <div className="px-3 py-3 text-sm text-destructive">{block.error}</div>
+        <div className="px-3 py-3 text-sm text-destructive-text">
+          {block.error}
+        </div>
       ) : data ? (
         <div className="p-3">
           {data.type === "events" && (
@@ -176,7 +178,7 @@ export function ToolCard({
               <Empty text={t("Нет загруженных видео")} />
             ))}
           {data.type === "error" && (
-            <div className="text-sm text-destructive">{data.message}</div>
+            <div className="text-sm text-destructive-text">{data.message}</div>
           )}
         </div>
       ) : null}
@@ -201,7 +203,7 @@ function CameraSummaryCard({
         <ul className="space-y-1.5">
           {data.moments.map((m) => (
             <li key={m.time} className="flex items-start gap-2 text-sm">
-              <span className="font-mono text-xs leading-7 text-amber-600 tabular-nums">
+              <span className="font-mono text-xs leading-7 text-warning-text tabular-nums">
                 {format(new Date(m.time), "HH:mm:ss")}
               </span>
               <span className="flex-1 leading-7">{m.text}</span>
@@ -261,7 +263,7 @@ function CameraMediaGrid({
             )}
             <figcaption className="text-xs text-muted-foreground">
               {m.live && (
-                <span className="mr-1 rounded bg-red-600 px-1 text-[10px] font-semibold text-white">
+                <span className="mr-1 rounded bg-success px-1 text-2xs font-semibold text-success-foreground">
                   {t("СЕЙЧАС")}
                 </span>
               )}
@@ -351,7 +353,7 @@ function EventsGrid({
                 onError={onImgError}
                 className="w-full aspect-[3/4] object-cover transition-transform group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-1.5 text-[11px] leading-tight text-white">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-1.5 text-2xs leading-tight text-white">
                 <div className="font-medium truncate">
                   {h.person ?? h.camera_name}
                 </div>
@@ -361,7 +363,7 @@ function EventsGrid({
                 </div>
               </div>
               {h.score != null && (
-                <span className="absolute top-1 right-1 rounded bg-black/60 px-1 text-[10px] text-white">
+                <span className="absolute top-1 right-1 rounded bg-black/60 px-1 text-2xs text-white">
                   {h.score.toFixed(3)}
                 </span>
               )}
@@ -393,7 +395,7 @@ function FacesGrid({
             alt={t("лицо с фото")}
             className="h-20 w-20 rounded-lg object-cover border-2 border-primary"
           />
-          <div className="mt-1 text-[11px] text-muted-foreground">
+          <div className="mt-1 text-2xs text-muted-foreground">
             {t("с фото")}
           </div>
         </div>
@@ -429,7 +431,7 @@ function FacesGrid({
                       onError={onImgError}
                       className="w-full aspect-square rounded-lg object-cover border"
                     />
-                    <div className="mt-1 text-[11px] leading-tight">
+                    <div className="mt-1 text-2xs leading-tight">
                       <span className="font-semibold">
                         {Math.round(f.similarity * 100)}%
                       </span>{" "}
@@ -493,10 +495,10 @@ function RecognitionGrid({
                 onError={onImgError}
                 className={cn(
                   "w-full aspect-square rounded-lg object-cover border-2",
-                  r.known ? "border-emerald-500" : "border-transparent",
+                  r.known ? "border-mark-good" : "border-transparent",
                 )}
               />
-              <div className="mt-1 text-[11px] leading-tight">
+              <div className="mt-1 text-2xs leading-tight">
                 <div
                   className={cn(
                     "truncate",
@@ -589,23 +591,20 @@ function JournalGrid({
                   onError={onImgError}
                   className={cn(
                     "w-full aspect-square rounded-lg object-cover border-2",
-                    e.violation ? "border-red-500" : "border-transparent",
+                    e.violation ? "border-mark-bad" : "border-transparent",
                   )}
                 />
-                <span
-                  className={cn(
-                    "absolute left-1 top-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-                    look.badgeClass,
-                  )}
-                >
+                <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-2xs font-medium text-white">
                   {look.badge}
                 </span>
               </div>
-              <div className="mt-1 text-[11px] leading-tight">
+              <div className="mt-1 text-2xs leading-tight">
                 <div
                   className={cn(
                     "truncate",
-                    e.violation ? "font-semibold text-red-600" : "font-medium",
+                    e.violation
+                      ? "font-semibold text-destructive-text"
+                      : "font-medium",
                   )}
                 >
                   {e.title}
@@ -624,10 +623,10 @@ function JournalGrid({
 }
 
 const CAMERA_STATUS: Record<string, { text: string; cls: string }> = {
-  added: { text: t("добавлена"), cls: "text-emerald-600" },
-  exists: { text: t("уже есть"), cls: "text-amber-600" },
-  updated: { text: t("обновлена"), cls: "text-emerald-600" },
-  error: { text: t("ошибка"), cls: "text-destructive" },
+  added: { text: t("добавлена"), cls: "text-success-text" },
+  exists: { text: t("уже есть"), cls: "text-warning-text" },
+  updated: { text: t("обновлена"), cls: "text-success-text" },
+  error: { text: t("ошибка"), cls: "text-destructive-text" },
 };
 
 function CamerasTable({ items }: { items: CameraItem[] }) {
@@ -660,14 +659,14 @@ function CamerasTable({ items }: { items: CameraItem[] }) {
                   {c.active != null && (
                     <span
                       className={
-                        c.active ? "text-emerald-600" : "text-muted-foreground"
+                        c.active ? "text-success-text" : "text-muted-foreground"
                       }
                     >
                       {c.active ? t("активна") : t("выключена")}
                     </span>
                   )}
                   {c.error && (
-                    <div className="text-destructive whitespace-normal">
+                    <div className="text-destructive-text whitespace-normal">
                       {c.error}
                     </div>
                   )}
@@ -739,9 +738,9 @@ function VideoJobCard({
     <div className="rounded-lg border p-3 space-y-2">
       <div className="flex items-center gap-2 text-sm">
         {job.status === "done" ? (
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <CheckCircle2 className="h-4 w-4 text-success-text" />
         ) : job.status === "error" || job.status === "cancelled" ? (
-          <XCircle className="h-4 w-4 text-destructive" />
+          <XCircle className="h-4 w-4 text-destructive-text" />
         ) : (
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
         )}

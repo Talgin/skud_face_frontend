@@ -110,7 +110,8 @@ export function EventPanel({
           <div className="grid grid-cols-2 gap-2">
             <Button
               type="button"
-              className="h-auto min-h-10 whitespace-normal bg-green-700 text-white hover:bg-green-800"
+              variant="success"
+              className="h-auto min-h-10 whitespace-normal"
               disabled={busy}
               onClick={() => onReview("confirmed")}
             >
@@ -120,7 +121,7 @@ export function EventPanel({
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-10 whitespace-normal text-red-700 hover:text-red-800"
+              className="h-auto min-h-10 whitespace-normal text-destructive-text hover:text-destructive-text"
               disabled={busy}
               onClick={() => onReview("rejected")}
             >
@@ -130,7 +131,7 @@ export function EventPanel({
           </div>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-destructive-text">
             {error}
           </p>
         )}
@@ -145,8 +146,8 @@ export function EventPanel({
               <dd
                 className={cn(
                   "break-words font-medium",
-                  f.tone === "bad" && "text-red-700",
-                  f.tone === "good" && "text-green-700",
+                  f.tone === "bad" && "text-destructive-text",
+                  f.tone === "good" && "text-success-text",
                 )}
               >
                 {f.value}

@@ -174,7 +174,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
                     <span
                       key={moment.at}
                       title={`${format(moment.at, "HH:mm")} · ${moment.text}`}
-                      className="absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-amber-500"
+                      className="absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-warning"
                       style={{ left: `${left}%` }}
                     />
                   ),
@@ -183,7 +183,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
                 start >= timeline.tl.from &&
                 start < timeline.tl.to && (
                   <span
-                    className="absolute inset-y-0 w-0.5 bg-red-600"
+                    className="absolute inset-y-0 w-0.5 bg-foreground"
                     style={{
                       left: `${((start - timeline.tl.from) / (timeline.tl.to - timeline.tl.from)) * 100}%`,
                     }}
@@ -203,7 +203,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
             </div>
           )}
         </div>
-        <div className="flex justify-between text-[10px] text-muted-foreground">
+        <div className="flex justify-between text-2xs text-muted-foreground">
           {HOURS.map((h) => (
             <span key={h}>{String(h).padStart(2, "0")}</span>
           ))}
@@ -222,9 +222,7 @@ export function RecordingsView({ cameraId }: { cameraId: number }) {
         state={summary}
         onAsk={askSummary}
         onMoment={playMoment}
-        disabled={
-          timeline.kind !== "ready" || !timeline.tl.segments.length
-        }
+        disabled={timeline.kind !== "ready" || !timeline.tl.segments.length}
       />
 
       {piece && start !== null && (

@@ -395,7 +395,7 @@ export function Chat({ convId, onSelect }: Props) {
           <div className="flex-1 overflow-y-auto px-2 pb-3">
             {groups.map((g) => (
               <div key={g.label} className="mb-3">
-                <div className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="px-2 pb-1 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
                   {g.label}
                 </div>
                 {g.items.map((c) => (
@@ -450,7 +450,7 @@ export function Chat({ convId, onSelect }: Props) {
                         <button
                           type="button"
                           onClick={() => removeConversation(c.id)}
-                          className="rounded p-1 text-muted-foreground hover:text-destructive"
+                          className="rounded p-1 text-muted-foreground hover:text-destructive-text"
                           aria-label={t("Удалить")}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -566,7 +566,7 @@ export function Chat({ convId, onSelect }: Props) {
 
         <div className="mx-auto w-full max-w-3xl px-4 pb-4">
           {error && (
-            <div className="mb-2 flex items-start justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            <div className="mb-2 flex items-start justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive-text">
               <span>{error}</span>
               <button
                 type="button"
@@ -587,7 +587,7 @@ export function Chat({ convId, onSelect }: Props) {
             onStop={stop}
             streaming={streaming}
           />
-          <div className="mt-1.5 text-center text-[11px] text-muted-foreground">
+          <div className="mt-1.5 text-center text-2xs text-muted-foreground">
             {t(
               "Ассистент работает на локальной модели Qwen3-VL и может ошибаться.",
             )}
@@ -738,7 +738,7 @@ function AssistantMessage({
         )}
         {m.content && <Markdown text={m.content} />}
         {m.status === "error" && !m.content && (
-          <div className="text-destructive">{t("Ответ не получен.")}</div>
+          <div className="text-destructive-text">{t("Ответ не получен.")}</div>
         )}
       </div>
     </div>

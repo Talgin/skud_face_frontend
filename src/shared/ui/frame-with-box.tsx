@@ -5,9 +5,9 @@ import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
 
 const TONES = {
-  bad: "border-red-500",
-  good: "border-green-500",
-  neutral: "border-sky-400",
+  bad: "border-mark-bad",
+  good: "border-mark-good",
+  neutral: "border-mark-neutral",
 } as const;
 
 /**

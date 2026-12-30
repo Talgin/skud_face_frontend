@@ -14,7 +14,7 @@ export function BrandMark({ className, iconClassName }: BrandMarkProps) {
   return (
     <span
       className={cn(
-        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/10",
+        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-from to-brand-to text-white shadow-lg shadow-brand-from/25 ring-1 ring-white/10",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function BrandWordmark({
       <span className="text-[15px] font-semibold tracking-tight text-foreground">
         {BRAND_NAME}
       </span>
-      <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+      <span className="mt-1 text-2xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
         {product}
       </span>
     </span>

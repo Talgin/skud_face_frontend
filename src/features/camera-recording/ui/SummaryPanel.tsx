@@ -61,7 +61,7 @@ export function SummaryPanel({
                     className="flex w-full gap-2 rounded px-1 py-0.5 text-left text-sm hover:bg-muted"
                     onClick={() => onMoment(m)}
                   >
-                    <span className="font-mono text-xs leading-5 text-amber-600 tabular-nums">
+                    <span className="font-mono text-xs leading-5 text-warning-text tabular-nums">
                       {format(m.at, "HH:mm:ss")}
                     </span>
                     <span>{m.text}</span>
@@ -70,7 +70,7 @@ export function SummaryPanel({
               ))}
             </ul>
           )}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-2xs text-muted-foreground">
             {t("По {n} минутным описаниям записи", {
               n: state.summary.captions,
             })}

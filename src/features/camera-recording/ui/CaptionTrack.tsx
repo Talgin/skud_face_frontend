@@ -1,12 +1,17 @@
 import { format } from "date-fns";
 import { t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
-import { type Activity, type Caption, captionAt, checkpoints } from "../lib/recording";
+import {
+  type Activity,
+  type Caption,
+  captionAt,
+  checkpoints,
+} from "../lib/recording";
 
 const DOT: Record<Activity, string> = {
   none: "bg-muted-foreground/40",
-  low: "bg-sky-500",
-  high: "bg-amber-500",
+  low: "bg-primary",
+  high: "bg-warning",
 };
 
 /**
@@ -55,7 +60,7 @@ export function CaptionTrack({
           />
         ))}
         <span
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-red-600"
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground"
           style={{ left: `${pos}%` }}
         />
       </div>

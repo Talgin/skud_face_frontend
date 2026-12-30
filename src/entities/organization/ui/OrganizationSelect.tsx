@@ -41,12 +41,12 @@ export function OrganizationSelect({ value, onChange }: Props) {
         </SelectContent>
       </Select>
       {isError && (
-        <p className="text-sm text-destructive">
+        <p className="text-sm text-destructive-text">
           {t("Не удалось загрузить список организаций")}
         </p>
       )}
       {value === null && (
-        <p className="flex gap-2 text-sm text-amber-700 dark:text-amber-400">
+        <p className="flex gap-2 text-sm text-warning-text">
           <EyeOff className="mt-0.5 h-4 w-4 shrink-0" />
           {t(
             "Без организации людей видят только суперадминистраторы: клиенты не найдут их в своих списках.",

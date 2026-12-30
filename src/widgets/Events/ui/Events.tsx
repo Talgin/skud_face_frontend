@@ -310,7 +310,7 @@ export function Events({
               <span
                 className={cn(
                   "mr-2 h-2 w-2 rounded-full bg-muted-foreground/50",
-                  live && "animate-pulse bg-green-600",
+                  live && "animate-pulse bg-success",
                 )}
               />
               {t("В реальном времени")}
@@ -554,14 +554,14 @@ export function Events({
         )}
 
         {linkError && (
-          <output className="block rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <output className="block rounded-lg border border-warning/40 bg-warning-soft p-3 text-sm text-warning-text">
             {linkError}
           </output>
         )}
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+            className="rounded-lg border border-destructive/30 bg-destructive-soft p-3 text-sm text-destructive-text"
           >
             {error}
           </div>

@@ -22,7 +22,7 @@ const LOAD_MORE_AT = 10;
 
 function Key({ children }: { children: string }) {
   return (
-    <kbd className="ml-2 rounded border border-current px-1.5 font-sans text-[11px] opacity-70">
+    <kbd className="ml-2 rounded border border-current px-1.5 font-sans text-2xs opacity-70">
       {children}
     </kbd>
   );
@@ -179,7 +179,7 @@ export function ReviewDesk({
           </Button>
           <h1 className="flex items-center gap-2 text-lg font-semibold">
             {t("На проверку")}
-            <span className="rounded-full bg-amber-100 px-2 text-sm tabular-nums text-amber-900">
+            <span className="rounded-full bg-warning-soft px-2 text-sm tabular-nums text-warning-text">
               {total ?? "…"}
             </span>
           </h1>
@@ -266,7 +266,7 @@ export function ReviewDesk({
           {(error || feed.error) && (
             <p
               role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-lg border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive-text"
             >
               {error ?? feed.error}
             </p>
@@ -322,7 +322,8 @@ export function ReviewDesk({
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
-                className="h-12 bg-green-700 px-5 text-base text-white hover:bg-green-800"
+                variant="success"
+                className="h-12 px-5 text-base"
                 onClick={() => decide("confirmed")}
               >
                 <Check className="mr-2 h-5 w-5" />
@@ -332,7 +333,7 @@ export function ReviewDesk({
               <Button
                 type="button"
                 variant="outline"
-                className="h-12 px-5 text-base text-red-700 hover:text-red-800"
+                className="h-12 px-5 text-base text-destructive-text hover:text-destructive-text"
                 onClick={() => decide("rejected")}
               >
                 <X className="mr-2 h-5 w-5" />

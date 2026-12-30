@@ -3,9 +3,9 @@ import { useCameraStatusesQuery } from "../api/cameraApi";
 import { describeCameraStatus, type StatusTone } from "../lib/cameraStatus";
 
 const DOT: Record<StatusTone, string> = {
-  good: "bg-green-500",
-  wait: "bg-amber-400 animate-pulse",
-  bad: "bg-red-500",
+  good: "bg-success",
+  wait: "bg-warning animate-pulse",
+  bad: "bg-destructive",
   muted: "bg-muted-foreground/50",
 };
 
@@ -25,7 +25,9 @@ export function CameraStateCell({ cameraId }: { cameraId: number }) {
     <div className="min-w-32 max-w-56" title={details.join("\n")}>
       <span className="inline-flex items-center gap-2 whitespace-nowrap">
         <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", DOT[tone])} />
-        <span className={cn(tone === "bad" && "text-red-600 font-medium")}>
+        <span
+          className={cn(tone === "bad" && "text-destructive-text font-medium")}
+        >
           {label}
         </span>
       </span>

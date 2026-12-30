@@ -43,7 +43,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   const badge = (href: string) =>
     href === "/events" && !!counts?.needs_review ? (
       <span
-        className="rounded-full bg-amber-100 px-1.5 text-xs font-semibold tabular-nums text-amber-900"
+        className="rounded-full bg-warning-soft px-1.5 text-xs font-semibold tabular-nums text-warning-text"
         title={t("На проверку")}
       >
         {counts.needs_review > 99 ? "99+" : counts.needs_review}
@@ -133,7 +133,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
             to={href}
             aria-current={isActive(href) ? "page" : undefined}
             className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground",
+              "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-2xs font-medium text-muted-foreground",
               isActive(href) && "text-primary",
             )}
           >
