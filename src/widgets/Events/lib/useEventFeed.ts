@@ -18,7 +18,8 @@ export function useEventFeed(
   const [items, setItems] = useState<JournalEvent[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [total, setTotal] = useState<number | null>(null);
-  const [byType, setByType] = useState<Record<string, number>>({});
+  // null: not known (still loading, or counting took the journal too long)
+  const [byType, setByType] = useState<Record<string, number> | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
@@ -39,7 +40,7 @@ export function useEventFeed(
         setItems(page.items);
         setCursor(page.next_cursor);
         setTotal(page.total ?? null);
-        setByType(page.by_type ?? {});
+        setByType(page.by_type ?? null);
       })
       .catch((e: Error) => gen === generation.current && setError(e.message))
       .finally(() => gen === generation.current && setLoading(false));
@@ -73,7 +74,7 @@ export function useEventFeed(
         prev.some((x) => x.id === e.id) ? prev : [e, ...prev],
       );
       setTotal((n) => (n === null ? n : n + 1));
-      setByType((b) => ({ ...b, [e.type]: (b[e.type] ?? 0) + 1 }));
+      setByType((b) => b && { ...b, [e.type]: (b[e.type] ?? 0) + 1 });
       setFresh((s) => new Set(s).add(e.id));
       const timer = setTimeout(() => {
         timers.delete(timer);

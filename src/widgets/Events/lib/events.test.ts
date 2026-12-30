@@ -10,6 +10,7 @@ import {
   reviewQuestion,
   similarityOf,
   toggleQuick,
+  typeCount,
   visitsOf,
 } from "./events";
 
@@ -122,4 +123,17 @@ it("joins events of one camera into visits", () => {
     [2, 1],
     [1, 1],
   ]);
+});
+
+describe("typeCount", () => {
+  it("counts one type, or all of them", () => {
+    expect(typeCount({ face: 2, lpr: 3 }, "face")).toBe(2);
+    expect(typeCount({ face: 2, lpr: 3 }, "ppe")).toBe(0);
+    expect(typeCount({ face: 2, lpr: 3 }, "")).toBe(5);
+  });
+
+  it("shows no number when the journal left the counts out", () => {
+    expect(typeCount(null, "face")).toBeUndefined();
+    expect(typeCount(null, "")).toBeUndefined();
+  });
 });
