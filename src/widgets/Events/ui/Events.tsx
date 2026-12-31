@@ -1,4 +1,4 @@
-import { CalendarDays, Camera, Search, X } from "lucide-react";
+import { CalendarDays, Camera, ImagePlus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCameraNamesQuery } from "@/entities/camera";
 import {
@@ -8,6 +8,8 @@ import {
   type JournalFilters,
   type JournalSubject,
   journalApi,
+  type LookHit,
+  type PhotoHit,
   type QuickCounts,
   type ReviewStatus,
   type SubjectSort,
@@ -35,12 +37,15 @@ import {
   typeCount,
 } from "../lib/events";
 import { type SearchKind, searchKind } from "../lib/searchKind";
+import { shrinkPhoto } from "../lib/shrinkPhoto";
 import { useEventFeed } from "../lib/useEventFeed";
 import { useLookSearch } from "../lib/useLookSearch";
+import { usePhotoSearch } from "../lib/usePhotoSearch";
 import { useSubjects } from "../lib/useSubjects";
 import { EventPanel } from "./EventPanel";
 import { EventTile } from "./EventTile";
 import { MoreFilters } from "./MoreFilters";
+import { PhotoQuery } from "./PhotoQuery";
 import { ReviewDesk } from "./ReviewDesk";
 import { SubjectCard } from "./SubjectCard";
 
@@ -111,6 +116,37 @@ export function Events({
   // set when the reader corrects how their text was understood; forgotten with the text
   const [chosenKind, setChosenKind] = useState<SearchKind | null>(null);
 
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const latest = useRef(filters); // opening a photo takes a moment, the filters may change meanwhile
+  latest.current = filters;
+
+  function searchPhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoError(null);
+    shrinkPhoto(file).then(
+      (small) => {
+        // only faces are compared, and the photo takes the place of the text
+        const next = {
+          ...latest.current,
+          q: "",
+          types: [],
+          violationsOnly: false,
+          subject: "",
+        };
+        setFilters(next);
+        setQuery(next); // at once: the photo is searched one time, not again when the filters settle
+        setSelected(null);
+        setPhoto(small);
+      },
+      () =>
+        setPhotoError(
+          t("Не удалось открыть файл. Подойдут фото JPEG, PNG и WebP."),
+        ),
+    );
+  }
+
   // typing and dragging the slider wait 400 ms; every other filter applies at once
   useEffect(() => {
     const slow =
@@ -123,23 +159,27 @@ export function Events({
 
   const text = query.q.trim();
   const kind = chosenKind ?? searchKind(text);
-  const byLook = text.length > 1 && kind === "look";
+  const byLook = !photo && text.length > 1 && kind === "look";
   const look = useLookSearch(token, !desk && byLook ? text : "", query);
-  const strong = look.hits.filter((h) => !h.weak);
-  const weak = look.hits.filter((h) => h.weak);
+  const alike = usePhotoSearch(token, desk ? null : photo, query);
+  // both searches answer with matches, best first, instead of the newest events
+  const matching = byLook || photo !== null;
+  const hits: (LookHit & Partial<PhotoHit>)[] = photo ? alike.hits : look.hits;
+  const strong = hits.filter((h) => !h.weak);
+  const weak = hits.filter((h) => h.weak);
 
   const feed = useEventFeed(token, query, {
     live,
-    enabled: !desk && !unique && !byLook,
+    enabled: !desk && !unique && !matching,
   });
-  const people = useSubjects(token, query, sort, !desk && unique && !byLook);
-  const { loading, error, hasMore, loadMore } = byLook
-    ? { ...look, hasMore: false, loadMore: () => {} }
+  const people = useSubjects(token, query, sort, !desk && unique && !matching);
+  const { loading, error, hasMore, loadMore } = matching
+    ? { ...(photo ? alike : look), hasMore: false, loadMore: () => {} }
     : unique
       ? people
       : feed;
-  const shown = byLook
-    ? look.hits.length
+  const shown = matching
+    ? hits.length
     : unique
       ? people.items.length
       : feed.items.length;
@@ -161,14 +201,14 @@ export function Events({
   const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = sentinel.current;
-    if (!el || desk || byLook) return;
+    if (!el || desk || matching) return;
     const io = new IntersectionObserver(
       (entries) => entries[0]?.isIntersecting && loadMore(),
       { rootMargin: "400px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [loadMore, desk, byLook]);
+  }, [loadMore, desk, matching]);
 
   // a link to one event
   const linked = start.event;
@@ -216,6 +256,7 @@ export function Events({
         // the event stays where it is, with its new status, so the grid does not jump
         feed.setItems((prev) => prev.map((e) => (e.id === id ? updated : e)));
         look.replace(updated);
+        alike.replace(updated);
         setSelected((s) => (s?.id === id ? updated : s));
         loadCounts();
       })
@@ -232,6 +273,7 @@ export function Events({
     setFilters({ ...EMPTY_FILTERS, subject });
     setPeriod("all");
     setSubjectLabel(label);
+    setPhoto(null);
     setMode("events");
     setSelected(null);
   }
@@ -241,6 +283,8 @@ export function Events({
     setPeriod("all");
     setSubjectLabel("");
     setChosenKind(null);
+    setPhoto(null);
+    setPhotoError(null);
   }
 
   const quick = activeQuick(filters);
@@ -254,7 +298,13 @@ export function Events({
   );
   const byType = unique ? people.byType : feed.byType;
 
-  const tile = ({ event }: { event: JournalEvent }) => (
+  const tile = ({
+    event,
+    similarity,
+  }: {
+    event: JournalEvent;
+    similarity?: number;
+  }) => (
     <EventTile
       key={event.id}
       event={event}
@@ -262,6 +312,7 @@ export function Events({
       token={token}
       selected={selected?.id === event.id}
       fresh={feed.fresh.has(event.id)}
+      similarity={similarity}
       onOpen={() => open(event)}
     />
   );
@@ -282,7 +333,7 @@ export function Events({
       <div className="min-w-0 flex-1 space-y-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="mr-auto text-2xl font-semibold">{t("События")}</h1>
-          {!byLook && (
+          {!matching && (
             <Segment
               label={t("Вид")}
               value={mode}
@@ -297,7 +348,7 @@ export function Events({
               }}
             />
           )}
-          {!unique && !byLook && (
+          {!unique && !matching && (
             <Button
               type="button"
               variant="outline"
@@ -314,7 +365,7 @@ export function Events({
               {t("В реальном времени")}
             </Button>
           )}
-          {unique && !byLook && (
+          {unique && !matching && (
             <select
               aria-label={t("Сортировка")}
               value={sort}
@@ -327,25 +378,68 @@ export function Events({
           )}
         </div>
 
-        <div className="relative">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            aria-label={t("Поиск событий")}
-            placeholder={t(
-              "Имя, номер машины или описание: «мужчина в белой рубашке»",
-            )}
-            value={filters.q}
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              aria-label={t("Поиск событий")}
+              placeholder={t(
+                "Имя, номер машины или описание: «мужчина в белой рубашке»",
+              )}
+              value={filters.q}
+              onChange={(e) => {
+                const q = e.target.value;
+                if (!q.trim()) setChosenKind(null);
+                setPhoto(null);
+                setPhotoError(null);
+                setFilters((f) => ({ ...f, q }));
+              }}
+              className="h-11 bg-card pl-10 text-base"
+            />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 bg-card"
+            aria-label={t("Поиск по фото")}
+            onClick={() => photoInput.current?.click()}
+          >
+            <ImagePlus className="h-4 w-4 sm:mr-1.5" />
+            <span className="hidden sm:inline">{t("По фото")}</span>
+          </Button>
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            aria-hidden
+            tabIndex={-1}
             onChange={(e) => {
-              const q = e.target.value;
-              if (!q.trim()) setChosenKind(null);
-              setFilters((f) => ({ ...f, q }));
+              searchPhoto(e.target.files?.[0]);
+              e.target.value = ""; // the same file can be chosen again
             }}
-            className="h-11 bg-card pl-10 text-base"
           />
         </div>
 
-        {text.length > 1 && (
+        {photoError && (
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/30 bg-destructive-soft p-3 text-sm text-destructive-text"
+          >
+            {photoError}
+          </p>
+        )}
+        {photo && (
+          <PhotoQuery
+            photo={photo}
+            face={alike.face}
+            noFace={alike.noFace}
+            onClear={() => setPhoto(null)}
+          />
+        )}
+
+        {!photo && text.length > 1 && (
           <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
             {byLook
               ? t("Ищем людей, похожих на описание.")
@@ -363,7 +457,7 @@ export function Events({
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {!byLook && (
+          {!matching && (
             <Segment
               label={t("Тип аналитики")}
               value={filters.types[0] ?? ""}
@@ -486,7 +580,8 @@ export function Events({
             </Popover>
           )}
           <MoreFilters value={filters} onChange={setFilters} />
-          {JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS) && (
+          {(photo ||
+            JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)) && (
             <Button type="button" variant="ghost" onClick={reset}>
               {t("Сбросить")}
             </Button>
@@ -496,7 +591,7 @@ export function Events({
         <div className="flex flex-wrap items-center gap-2">
           {quickFilters.map(({ key, label }) =>
             // descriptions are compared with faces only, and those have no violations
-            byLook && key === "violations" ? null : (
+            matching && key === "violations" ? null : (
               <Button
                 key={key}
                 type="button"
@@ -510,7 +605,7 @@ export function Events({
                 onClick={() => setFilters((f) => toggleQuick(f, key))}
               >
                 {label}
-                {counts && !byLook && (
+                {counts && !matching && (
                   <span className="ml-1.5 font-semibold tabular-nums">
                     {countLabel(counts[key], counts.cap)}
                   </span>
@@ -562,19 +657,32 @@ export function Events({
             {error}
           </div>
         )}
-        {!loading && !error && shown === 0 && (
+        {!loading && !error && shown === 0 && !alike.noFace && (
           <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-            {t("По этим фильтрам ничего нет")}
+            {photo
+              ? t("Похожих лиц по этим фильтрам нет")
+              : t("По этим фильтрам ничего нет")}
           </div>
         )}
 
-        {byLook && shown > 0 && (
+        {matching && shown > 0 && (
           <p className="text-sm text-muted-foreground">
             {strong.length > 0
               ? t("Похожих: {n}. Сначала самые похожие.", { n: strong.length })
-              : t(
-                  "Уверенных совпадений нет, ниже ближайшие. Описание лучше понимается на русском и английском.",
-                )}
+              : photo
+                ? t("Уверенных совпадений нет, ниже ближайшие.")
+                : t(
+                    "Уверенных совпадений нет, ниже ближайшие. Описание лучше понимается на русском и английском.",
+                  )}
+            {photo && alike.total > hits.length && (
+              <>
+                {" "}
+                {t("Показаны лучшие {n} из {total}.", {
+                  n: hits.length,
+                  total: alike.total,
+                })}
+              </>
+            )}
             {look.understood.length > 0 && (
               <>
                 {" "}
@@ -586,7 +694,7 @@ export function Events({
           </p>
         )}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(190px,45%),1fr))] gap-3.5">
-          {byLook
+          {matching
             ? strong.map(tile)
             : unique
               ? people.items.map((s: JournalSubject) => (
@@ -600,7 +708,7 @@ export function Events({
                 ))
               : feed.items.map((event) => tile({ event }))}
         </div>
-        {byLook && weak.length > 0 && (
+        {matching && weak.length > 0 && (
           <>
             {strong.length > 0 && (
               <h2 className="border-t pt-4 text-base font-semibold">
@@ -618,7 +726,7 @@ export function Events({
             aria-live="polite"
             className="text-center text-sm text-muted-foreground"
           >
-            {byLook
+            {matching
               ? t("Ищем похожих… Первый поиск может занять до минуты.")
               : t("Загрузка…")}
           </p>

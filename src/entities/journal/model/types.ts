@@ -82,6 +82,15 @@ export type LookSearchResult = {
   understood: string[]; // words taken as a time or place, not as a look
 };
 
+/** An event with a face like the one in the photo; `similarity` is 0..1. */
+export type PhotoHit = LookHit & { similarity: number };
+
+export type PhotoSearchResult = {
+  face: string | null; // base64 JPEG of the face it searched for; null = no face in the photo
+  total: number; // all matches; `items` are the best of them
+  items: PhotoHit[];
+};
+
 export type JournalFilters = {
   types: string[];
   cameraIds: number[];

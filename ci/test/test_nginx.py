@@ -30,7 +30,7 @@ def names():
     return [f"{NET}-{n}" for n in (*STUBS, "nginx")]
 
 
-def ask(path, token=None, cookie=None, method="GET"):
+def ask(path, token=None, cookie=None, method="GET", data=None):
     """(status, body as JSON if it is, headers)"""
     headers = {}
     if token:
@@ -38,7 +38,7 @@ def ask(path, token=None, cookie=None, method="GET"):
     if cookie:
         headers["Cookie"] = f"skud_media={cookie}"
     try:
-        r = urllib.request.urlopen(urllib.request.Request(URL + path, headers=headers, method=method), timeout=40)
+        r = urllib.request.urlopen(urllib.request.Request(URL + path, data, headers, method=method), timeout=40)
     except urllib.error.HTTPError as e:
         r = e
     text = r.read().decode()
@@ -91,6 +91,11 @@ class Routes(unittest.TestCase):
                                    ("/live-hls/cam23/index.m3u8", 8888, "/cam23/index.m3u8")):
             status, body, _ = ask(path, "good")
             self.assertEqual((status, body["port"], body["path"], body["auth"]), (200, port, inside, "Bearer good"))
+
+    def test_a_photo_to_search_by_fits(self):
+        photo = lambda mb: ask("/api/journal/search/photo", "good", method="POST", data=bytes(mb * 2**20))  # noqa: E731
+        self.assertEqual((photo(9)[0], photo(9)[1]["path"]), (200, "/search/photo"))
+        self.assertEqual(photo(12)[0], 413)
 
     def test_the_web_page_needs_no_login(self):
         self.assertEqual(ask("/events")[0], 200)
