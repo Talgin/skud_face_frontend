@@ -27,6 +27,8 @@ export {
   type JournalReview,
   type JournalSubject,
   type LookHit,
+  type PhotoHit,
+  type PhotoSearchResult,
   type QuickCounts,
   type ReviewStatus,
   type SubjectPage,

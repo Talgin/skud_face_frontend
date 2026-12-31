@@ -6,6 +6,7 @@ import type {
   JournalOverview,
   JournalPage,
   LookSearchResult,
+  PhotoSearchResult,
   QuickCounts,
   ReviewStatus,
   SubjectPage,
@@ -97,6 +98,23 @@ export const journalApi = {
     p.set("text", text);
     return request<LookSearchResult>(token, `/search?${p}`, { signal });
   },
+  // the photo is the request body; nobody stores it
+  searchPhoto: (
+    token: string | undefined,
+    photo: Blob,
+    filters: JournalFilters,
+    signal?: AbortSignal,
+  ) =>
+    request<PhotoSearchResult>(
+      token,
+      `/search/photo?${filtersToParams({ ...filters, q: "" })}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: photo,
+        signal,
+      },
+    ),
   // status null takes the decision back; the reviewer is read from the token
   review: (
     token: string | undefined,

@@ -15,6 +15,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def answer(self):
         global checks
+        self.rfile.read(int(self.headers.get("content-length") or 0))
         auth = self.headers.get("authorization", "")
         status = 200
         if self.path.endswith("/check-role"):

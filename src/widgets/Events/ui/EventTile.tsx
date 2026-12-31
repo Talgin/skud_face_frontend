@@ -4,6 +4,7 @@ import {
   type JournalEvent,
   journalImageUrl,
 } from "@/entities/journal";
+import { t } from "@/shared/i18n";
 import { cn } from "@/shared/lib/shadcn-ui/utils";
 import { EvidenceImage } from "@/shared/ui/evidence-image";
 import { StatusTag } from "./StatusTag";
@@ -14,6 +15,7 @@ export function EventTile({
   token,
   selected,
   fresh,
+  similarity,
   onOpen,
 }: {
   event: JournalEvent;
@@ -21,6 +23,8 @@ export function EventTile({
   token: string | undefined;
   selected: boolean;
   fresh: boolean;
+  /** to the photo searched for, 0..1; shown instead of the event's state */
+  similarity?: number;
   onOpen: () => void;
 }) {
   const ts = new Date(event.ts);
@@ -53,7 +57,13 @@ export function EventTile({
             {format(ts, isToday(ts) ? "HH:mm:ss" : "dd.MM HH:mm")}
           </span>
         </div>
-        <StatusTag event={event} />
+        {similarity === undefined ? (
+          <StatusTag event={event} />
+        ) : (
+          <span className="inline-block rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+            {t("Похоже на фото: {n}%", { n: Math.round(similarity * 100) })}
+          </span>
+        )}
       </div>
     </button>
   );

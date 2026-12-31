@@ -198,6 +198,8 @@ Use what is in `src/shared/ui` before writing something new.
 - **Buttons:** one `default` (blue) button per view. `success` only for confirming, `destructive` only for
   deleting and for stopping a camera. "No" in a review is an `outline` button with `text-destructive-text`.
 - **Event state:** always `StatusTag`. It decides both the wording and the colour.
+- **Match score** in search results: a grey tag in the place of the state. How alike two faces are is not good or
+  bad, and never proof that it is the same person.
 - **Message boxes:** `border-warning/40 bg-warning-soft text-warning-text`, or
   `border-destructive/30 bg-destructive-soft text-destructive-text` with `role="alert"`.
 - **Dots:** always next to a word that says the same thing.

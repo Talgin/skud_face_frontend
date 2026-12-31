@@ -591,4 +591,25 @@ export const en: Record<string, string> = {
   "Нельзя отключить свою учётную запись: вы не сможете войти. Попросите другого администратора.":
     "You cannot switch off your own account: you would not be able to log in. Ask another administrator.",
   "Организация не найдена": "Organization not found",
+
+  // search by photo
+  "Поиск по фото сейчас недоступен. Попробуйте через минуту.":
+    "Search by photo is not available right now. Try again in a minute.",
+  "Лицо, которое ищем": "The face we are looking for",
+  "Ваше фото": "Your photo",
+  "Поиск по фото": "Search by photo",
+  "По фото": "By photo",
+  "На фото не видно лица. Выберите фото, где лицо крупно и смотрит в камеру.":
+    "No face found in the photo. Choose one where the face is large and looks at the camera.",
+  "Ищем это лицо. Если на фото несколько лиц, берём самое чёткое.":
+    "Looking for this face. If the photo has several, we take the clearest one.",
+  "Фото не сохраняется.": "The photo is not saved.",
+  "Убрать фото": "Remove the photo",
+  "Похоже на фото: {n}%": "{n}% like the photo",
+  "Не удалось открыть файл. Подойдут фото JPEG, PNG и WebP.":
+    "Could not open the file. Use a JPEG, PNG or WebP photo.",
+  "Похожих лиц по этим фильтрам нет": "No similar faces for these filters",
+  "Уверенных совпадений нет, ниже ближайшие.":
+    "No sure matches; the closest ones are below.",
+  "Показаны лучшие {n} из {total}.": "Showing the best {n} of {total}.",
 };
